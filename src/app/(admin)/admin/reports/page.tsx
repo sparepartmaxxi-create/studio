@@ -1,12 +1,7 @@
+
 'use client';
 
 import PageHeader from '@/components/admin/page-header';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
 import { useApp } from '@/components/app-provider';
 import {
   Table,
@@ -17,8 +12,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import type { Product, Transaction } from '@/lib/types';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, FileText, Package, Wrench } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('id-ID', {
@@ -49,38 +47,40 @@ const TransactionHistoryTable = ({
   }
   return (
     <ScrollArea className="h-[calc(100vh-20rem)]">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Tanggal</TableHead>
-            <TableHead>ID Transaksi</TableHead>
-            <TableHead>Item</TableHead>
-            <TableHead>Kasir</TableHead>
-            <TableHead className="text-right">Total</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {transactions.map((tx) => (
-            <TableRow key={tx.transactionId}>
-              <TableCell>{formatDate(tx.createdAt)}</TableCell>
-              <TableCell className="font-mono text-xs">
-                {tx.transactionId}
-              </TableCell>
-              <TableCell>
-                {tx.items.map((item) => (
-                  <div key={item.productId}>
-                    {item.name} (x{item.qty})
-                  </div>
-                ))}
-              </TableCell>
-              <TableCell>{tx.kasirName}</TableCell>
-              <TableCell className="text-right font-medium">
-                {formatCurrency(tx.total)}
-              </TableCell>
+      <div className="rounded-lg border shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Tanggal</TableHead>
+              <TableHead>ID Transaksi</TableHead>
+              <TableHead>Item</TableHead>
+              <TableHead>Kasir</TableHead>
+              <TableHead className="text-right">Total</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {transactions.map((tx) => (
+              <TableRow key={tx.transactionId}>
+                <TableCell>{formatDate(tx.createdAt)}</TableCell>
+                <TableCell className="font-mono text-xs">
+                  {tx.transactionId}
+                </TableCell>
+                <TableCell>
+                  {tx.items.map((item) => (
+                    <div key={item.productId}>
+                      {item.name} (x{item.qty})
+                    </div>
+                  ))}
+                </TableCell>
+                <TableCell>{tx.kasirName}</TableCell>
+                <TableCell className="text-right font-medium">
+                  {formatCurrency(tx.total)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </ScrollArea>
   );
 };
@@ -92,28 +92,30 @@ const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
 
   return (
     <ScrollArea className="h-[calc(100vh-20rem)]">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Tanggal Ditambahkan</TableHead>
-            <TableHead>Nama Produk</TableHead>
-            <TableHead>Kategori</TableHead>
-            <TableHead className="text-center">Stok Awal</TableHead>
-            <TableHead className="text-right">Harga Beli</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sortedProducts.map((product) => (
-            <TableRow key={product.productId}>
-              <TableCell>{formatDate(product.createdAt)}</TableCell>
-              <TableCell className="font-medium">{product.name}</TableCell>
-              <TableCell>{product.category}</TableCell>
-              <TableCell className="text-center">{product.stock}</TableCell>
-              <TableCell className="text-right">{formatCurrency(product.priceBuy)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+       <div className="rounded-lg border shadow-sm">
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Tanggal Ditambahkan</TableHead>
+                    <TableHead>Nama Produk</TableHead>
+                    <TableHead>Kategori</TableHead>
+                    <TableHead className="text-center">Stok Awal</TableHead>
+                    <TableHead className="text-right">Harga Beli</TableHead>
+                </TableRow>
+                </TableHeader>
+                <TableBody>
+                {sortedProducts.map((product) => (
+                    <TableRow key={product.productId}>
+                    <TableCell>{formatDate(product.createdAt)}</TableCell>
+                    <TableCell className="font-medium">{product.name}</TableCell>
+                    <TableCell>{product.category}</TableCell>
+                    <TableCell className="text-center">{product.stock}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(product.priceBuy)}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+       </div>
     </ScrollArea>
   );
 };
@@ -121,6 +123,7 @@ const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
 
 export default function ReportsPage() {
   const { state } = useApp();
+  const [view, setView] = useState<'selection' | 'sparepart' | 'unit' | 'incoming'>('selection');
 
   const sparepartTransactions = useMemo(() => {
     return state.transactions.filter(tx => 
@@ -140,30 +143,82 @@ export default function ReportsPage() {
     ).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [state.transactions, state.products]);
 
+  const getTitle = () => {
+    switch (view) {
+        case 'sparepart': return 'Laporan Transaksi Sparepart';
+        case 'unit': return 'Laporan Transaksi Unit';
+        case 'incoming': return 'Laporan Barang Masuk';
+        default: return 'Laporan';
+    }
+  }
+
+  const getDescription = () => {
+    switch (view) {
+        case 'sparepart': return 'Analisis dan tinjau data transaksi sparepart.';
+        case 'unit': return 'Analisis dan tinjau data transaksi unit.';
+        case 'incoming': return 'Tinjau riwayat semua barang yang masuk ke inventaris.';
+        default: return 'Pilih jenis laporan untuk dianalisis dan ditinjau.';
+    }
+  }
+
+  if (view === 'selection') {
+    return (
+        <>
+            <PageHeader
+              title={getTitle()}
+              description={getDescription()}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('sparepart')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <Wrench className="h-12 w-12 text-accent" />
+                        <div>
+                            <CardTitle className="text-2xl font-headline">Transaksi Sparepart</CardTitle>
+                            <CardDescription>Lihat riwayat penjualan suku cadang.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('unit')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <Package className="h-12 w-12 text-primary" />
+                        <div>
+                            <CardTitle className="text-2xl font-headline">Transaksi Unit</CardTitle>
+                            <CardDescription>Lihat riwayat penjualan unit kendaraan.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('incoming')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <FileText className="h-12 w-12 text-muted-foreground" />
+                         <div>
+                            <CardTitle className="text-2xl font-headline">Barang Masuk</CardTitle>
+                            <CardDescription>Lihat riwayat semua produk yang masuk.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+            </div>
+        </>
+    )
+  }
+
   return (
     <>
       <PageHeader
-        title="Laporan"
-        description="Analisis dan tinjau data penjualan dan inventaris Anda."
-      />
-      <Tabs defaultValue="sparepart">
-        <TabsList>
-          <TabsTrigger value="sparepart">Transaksi Sparepart</TabsTrigger>
-          <TabsTrigger value="unit">Transaksi Unit</TabsTrigger>
-          <TabsTrigger value="incoming">Barang Masuk</TabsTrigger>
-        </TabsList>
-        <div className="rounded-lg border shadow-sm mt-4">
-            <TabsContent value="sparepart" className="m-0">
-                <TransactionHistoryTable transactions={sparepartTransactions} />
-            </TabsContent>
-            <TabsContent value="unit" className="m-0">
-                <TransactionHistoryTable transactions={unitTransactions} />
-            </TabsContent>
-            <TabsContent value="incoming" className="m-0">
-                <IncomingGoodsTable products={state.products} />
-            </TabsContent>
-        </div>
-      </Tabs>
+        title={getTitle()}
+        description={getDescription()}
+      >
+        <Button variant="outline" onClick={() => setView('selection')}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Kembali ke Laporan
+        </Button>
+      </PageHeader>
+      
+      <div className="mt-4">
+        {view === 'sparepart' && <TransactionHistoryTable transactions={sparepartTransactions} />}
+        {view === 'unit' && <TransactionHistoryTable transactions={unitTransactions} />}
+        {view === 'incoming' && <IncomingGoodsTable products={state.products} />}
+      </div>
     </>
   );
 }
+
