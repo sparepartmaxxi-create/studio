@@ -66,7 +66,7 @@ export default function HistoryPage() {
                 <div className="space-y-2">
                   {trx.items.map((item) => (
                     <div key={item.productId} className="flex justify-between text-sm">
-                      <span>{item.name} <span className="text-muted-foreground">x{item.qty}</span></span>
+                      <span>{item.name} <span className="text-muted-foreground">x{item.qty.toLocaleString('id-ID')}</span></span>
                       <span>
                         {formatCurrency(item.subtotal)}
                       </span>

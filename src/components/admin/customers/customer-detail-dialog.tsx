@@ -240,7 +240,7 @@ export function CustomerDetailDialog({
                                 <Receipt className="h-4 w-4 text-muted-foreground mt-0.5"/>
                                 <div>
                                     <p className="font-semibold">Total Transaksi</p>
-                                    <span>{customer.totalTransactions}</span>
+                                    <span>{customer.totalTransactions.toLocaleString('id-ID')}</span>
                                 </div>
                             </div>
                              <div className="flex items-start gap-2 col-span-2">

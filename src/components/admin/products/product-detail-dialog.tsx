@@ -86,6 +86,12 @@ export function ProductDetailDialog({
                         {formatCurrency(product.priceSell)}
                         </p>
                     </div>
+                     <div>
+                        <p className="font-semibold">Harga Beli</p>
+                        <p>
+                        {formatCurrency(product.priceBuy)}
+                        </p>
+                    </div>
                 </div>
 
                 {/* Right Column */}
@@ -93,7 +99,7 @@ export function ProductDetailDialog({
                     <div>
                         <p className="font-semibold">Jumlah Stok</p>
                         <Badge variant={product.stock < 20 ? 'destructive' : 'default'}>
-                        {product.stock}
+                        {product.stock.toLocaleString('id-ID')}
                         </Badge>
                     </div>
                     <div>
@@ -151,7 +157,7 @@ export function ProductDetailDialog({
                         <TableCell className="font-mono text-xs">
                           {tx.transactionId}
                         </TableCell>
-                        <TableCell className="text-center">{item?.qty}</TableCell>
+                        <TableCell className="text-center">{item?.qty.toLocaleString('id-ID')}</TableCell>
                         <TableCell>{tx.kasirName}</TableCell>
                       </TableRow>
                     );

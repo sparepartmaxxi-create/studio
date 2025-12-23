@@ -102,7 +102,7 @@ const SparepartTransactionAccordion = ({
                             <div key={item.productId} className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
                                 <div>
                                     <p className="font-medium">{item.name}</p>
-                                    <p className="text-sm text-muted-foreground">{item.qty} pcs</p>
+                                    <p className="text-sm text-muted-foreground">{item.qty.toLocaleString('id-ID')} pcs</p>
                                 </div>
                                 <p className="font-medium">{formatCurrency(item.subtotal)}</p>
                             </div>
@@ -200,7 +200,7 @@ const UnitTransactionAccordion = ({
                             <div key={item.productId} className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
                                 <div>
                                     <p className="font-medium">{item.name}</p>
-                                    <p className="text-sm text-muted-foreground">{item.qty} unit</p>
+                                    <p className="text-sm text-muted-foreground">{item.qty.toLocaleString('id-ID')} unit</p>
                                 </div>
                                 <p className="font-medium">{formatCurrency(item.subtotal)}</p>
                             </div>
@@ -266,7 +266,7 @@ const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
                     <TableCell>{formatDate(product.createdAt)}</TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
-                    <TableCell className="text-center">{product.stock}</TableCell>
+                    <TableCell className="text-center">{product.stock.toLocaleString('id-ID')}</TableCell>
                     <TableCell className="text-right">{formatCurrency(product.priceBuy)}</TableCell>
                     </TableRow>
                 ))}
@@ -326,7 +326,7 @@ const CreditInstallmentReport = ({ transactions }: { transactions: Transaction[]
                         {monthlyReport.map((row) => (
                             <TableRow key={row.month}>
                                 <TableCell className="font-medium">{row.month}</TableCell>
-                                <TableCell className="text-center">{row.count}</TableCell>
+                                <TableCell className="text-center">{row.count.toLocaleString('id-ID')}</TableCell>
                                 <TableCell className="text-right">{formatCurrency(row.totalLoan)}</TableCell>
                                 <TableCell className="text-right">
                                     {formatCurrency(row.simulatedRevenue)}

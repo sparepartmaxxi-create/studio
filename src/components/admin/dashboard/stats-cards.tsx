@@ -4,6 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DollarSign, Package, Users, CreditCard } from 'lucide-react';
 import { useMemo } from 'react';
 
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+  }).format(amount);
+};
+
 export default function StatsCards() {
   const { state } = useApp();
 
@@ -23,13 +31,13 @@ export default function StatsCards() {
   const stats = [
     {
       title: 'Total Pendapatan',
-      value: `Rp ${totalRevenue.toLocaleString('id-ID')}`,
+      value: formatCurrency(totalRevenue),
       icon: DollarSign,
       description: 'Total pendapatan dari semua penjualan.',
     },
     {
       title: 'Total Penjualan',
-      value: `+${totalSales.toLocaleString()}`,
+      value: `+${totalSales.toLocaleString('id-ID')}`,
       icon: CreditCard,
       description: 'Jumlah transaksi yang berhasil.',
     },

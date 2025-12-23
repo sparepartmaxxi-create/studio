@@ -97,7 +97,7 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
     ws['!cols'] = colWidths;
 
     // Right-align currency columns
-    const currencyFormat = "Rp #,##0";
+    const currencyFormat = "#,##0";
     itemsData.forEach((_, rowIndex) => {
         const dataRow = invoiceHeader.length + 2 + rowIndex;
         const cellC = ws[XLSX.utils.encode_cell({c: 2, r: dataRow})];
@@ -193,7 +193,7 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
                   <p>{item.name}</p>
                   <div className="flex justify-between">
                     <p>
-                      {item.qty} x{' '}
+                      {item.qty.toLocaleString('id-ID')} x{' '}
                       {formatCurrency(item.price)}
                     </p>
                     <p>

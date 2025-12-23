@@ -68,6 +68,14 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     }
   }, [transactionStatus]);
 
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+      }).format(amount)
+  }
+
   const filteredProducts = useMemo(() => {
     let products = state.products;
     if (productCategory) {
@@ -233,7 +241,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       header: 'Stok',
       cell: ({ row }) => {
         const product = row.original;
-        return <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'}>{product.stock}</Badge>;
+        return <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'}>{product.stock.toLocaleString('id-ID')}</Badge>;
       }
     },
     {
@@ -241,13 +249,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       header: 'Harga',
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue('priceSell'));
-        const formatted = new Intl.NumberFormat('id-ID', {
-          style: 'currency',
-          currency: 'IDR',
-          minimumFractionDigits: 0,
-        }).format(amount);
-  
-        return <div className="font-medium">{formatted}</div>;
+        return <div className="font-medium">{formatCurrency(amount)}</div>;
       },
     },
     {
@@ -271,7 +273,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
         );
       },
     }
-  ], [addToCart]);
+  ], [addToCart, formatCurrency]);
   
 
   return (
@@ -336,11 +338,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                             {product.name}
                         </h3>
                         <p className="text-sm font-bold text-primary">
-                            {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                            minimumFractionDigits: 0,
-                            }).format(product.priceSell)}
+                            {formatCurrency(product.priceSell)}
                         </p>
                         </div>
                     </Card>
@@ -391,7 +389,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                           >
                             <MinusCircle className="h-4 w-4" />
                           </Button>
-                          <span className="w-4 text-center text-sm">{item.qty}</span>
+                          <span className="w-4 text-center text-sm">{item.qty.toLocaleString('id-ID')}</span>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -403,11 +401,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                         </div>
                       </div>
                       <p className="text-sm font-semibold">
-                        {new Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          minimumFractionDigits: 0,
-                        }).format(item.product.priceSell * item.qty)}
+                        {formatCurrency(item.product.priceSell * item.qty)}
                       </p>
                     </div>
                   ))}
@@ -506,22 +500,14 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                    <div className="flex justify-between">
                         <span>Subtotal</span>
                         <span>
-                            {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                            minimumFractionDigits: 0,
-                            }).format(subtotal)}
+                            {formatCurrency(subtotal)}
                         </span>
                     </div>
                     {discountAmount > 0 && (
                         <div className="flex justify-between text-destructive">
                             <span>Diskon</span>
                             <span>
-                                - {new Intl.NumberFormat('id-ID', {
-                                style: 'currency',
-                                currency: 'IDR',
-                                minimumFractionDigits: 0,
-                                }).format(discountAmount)}
+                                - {formatCurrency(discountAmount)}
                             </span>
                         </div>
                     )}
@@ -530,11 +516,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                 <div className="flex justify-between font-bold text-lg font-headline">
                   <span>Total</span>
                   <span>
-                    {new Intl.NumberFormat('id-ID', {
-                      style: 'currency',
-                      currency: 'IDR',
-                      minimumFractionDigits: 0,
-                    }).format(total)}
+                    {formatCurrency(total)}
                   </span>
                 </div>
               </CardContent>
