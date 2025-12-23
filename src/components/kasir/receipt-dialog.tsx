@@ -134,7 +134,7 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
   );
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {}).format(amount);
+    return new Intl.NumberFormat('en-US', {}).format(amount);
   }
 
   return (

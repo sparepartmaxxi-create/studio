@@ -141,7 +141,7 @@ export const getProductColumns = (
     },
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('priceSell'));
-      const formatted = new Intl.NumberFormat('id-ID', {
+      const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'IDR',
         minimumFractionDigits: 0,

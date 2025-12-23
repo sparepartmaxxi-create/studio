@@ -5,7 +5,7 @@ import { DollarSign, Package, Users, CreditCard } from 'lucide-react';
 import { useMemo } from 'react';
 
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('id-ID', {
+  return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'IDR',
     minimumFractionDigits: 0,

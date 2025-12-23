@@ -69,7 +69,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   }, [transactionStatus]);
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
+    return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'IDR',
         minimumFractionDigits: 0,
