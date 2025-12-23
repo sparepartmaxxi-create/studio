@@ -56,10 +56,17 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [discountType, setDiscountType] = useState<'percentage' | 'amount'>('amount');
   const [discountValue, setDiscountValue] = useState(0);
+  const [dpAmount, setDpAmount] = useState(0);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>(undefined);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [rowSelection, setRowSelection] = useState({});
+
+  useEffect(() => {
+    if (transactionStatus !== 'Kredit') {
+      setDpAmount(0);
+    }
+  }, [transactionStatus]);
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
@@ -115,6 +122,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const clearCart = () => {
     setCart([]);
     setDiscountValue(0);
+    setDpAmount(0);
     setSelectedCustomerId(undefined);
   };
 
@@ -166,6 +174,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       total,
       paymentMethod,
       transactionStatus: productCategory === 'unit' ? transactionStatus : undefined,
+      dpAmount: productCategory === 'unit' && transactionStatus === 'Kredit' && dpAmount > 0 ? dpAmount : undefined,
       createdAt: new Date().toISOString(),
     };
 
@@ -450,22 +459,36 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                     </ToggleGroup>
                 </div>
                 {productCategory === 'unit' && (
-                  <div className="space-y-2">
-                    <Label>Status Pembayaran</Label>
-                    <RadioGroup defaultValue="Cash" value={transactionStatus} onValueChange={(value: 'Cash' | 'Kredit' | 'Tempo') => setTransactionStatus(value)} className="flex gap-4">
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Cash" id="s-cash" />
-                        <Label htmlFor="s-cash">Cash</Label>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Status Pembayaran</Label>
+                      <RadioGroup defaultValue="Cash" value={transactionStatus} onValueChange={(value: 'Cash' | 'Kredit' | 'Tempo') => setTransactionStatus(value)} className="flex gap-4">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Cash" id="s-cash" />
+                          <Label htmlFor="s-cash">Cash</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Kredit" id="s-kredit" />
+                          <Label htmlFor="s-kredit">Kredit</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Tempo" id="s-tempo" />
+                          <Label htmlFor="s-tempo">Tempo</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+                    {transactionStatus === 'Kredit' && (
+                      <div className="space-y-2">
+                        <Label htmlFor="dp-amount">Jumlah DP</Label>
+                        <Input
+                          id="dp-amount"
+                          type="number"
+                          placeholder="cth. 5000000"
+                          value={dpAmount || ''}
+                          onChange={(e) => setDpAmount(parseFloat(e.target.value) || 0)}
+                        />
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Kredit" id="s-kredit" />
-                        <Label htmlFor="s-kredit">Kredit</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Tempo" id="s-tempo" />
-                        <Label htmlFor="s-tempo">Tempo</Label>
-                      </div>
-                    </RadioGroup>
+                    )}
                   </div>
                 )}
                 <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)} className="flex gap-4">
@@ -545,5 +568,3 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     </>
   );
 }
-
-    

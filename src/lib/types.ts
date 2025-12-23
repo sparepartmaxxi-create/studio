@@ -62,6 +62,7 @@ export type Transaction = {
   total: number;
   paymentMethod: 'Tunai' | 'QRIS';
   transactionStatus?: 'Kredit' | 'Cash' | 'Tempo'; // For Unit transactions
+  dpAmount?: number;
   createdAt: string;
 };
 
