@@ -20,17 +20,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { CustomerDetailDialog } from '@/components/admin/customers/customer-detail-dialog';
 
 export default function CustomersPage() {
   const { state, dispatch } = useApp();
   const { toast } = useToast();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+
+  const customerTransactions = state.transactions.filter(
+    (tx) => tx.customerId === selectedCustomer?.customerId
+  );
 
   const handleOpenForm = (customer: Customer | null = null) => {
     setSelectedCustomer(customer);
     setIsFormOpen(true);
+  };
+
+  const handleViewDetails = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setIsDetailOpen(true);
   };
 
   const handleOpenDeleteAlert = (customer: Customer) => {
@@ -93,7 +104,11 @@ export default function CustomersPage() {
     XLSX.writeFile(workbook, `pelanggan_${new Date().toISOString().slice(0,10)}.xlsx`);
   };
   
-  const customerColumns = getCustomerColumns({ onEdit: handleOpenForm, onDelete: handleOpenDeleteAlert });
+  const customerColumns = getCustomerColumns({ 
+    onViewDetails: handleViewDetails,
+    onEdit: handleOpenForm, 
+    onDelete: handleOpenDeleteAlert 
+  });
 
   return (
     <>
@@ -113,6 +128,15 @@ export default function CustomersPage() {
       <div className="rounded-lg border shadow-sm mt-4">
         <CustomerDataTable columns={customerColumns} data={state.customers} />
       </div>
+
+      {selectedCustomer && (
+        <CustomerDetailDialog
+          customer={selectedCustomer}
+          transactions={customerTransactions}
+          isOpen={isDetailOpen}
+          onOpenChange={setIsDetailOpen}
+        />
+      )}
 
       <CustomerFormDialog
         isOpen={isFormOpen}

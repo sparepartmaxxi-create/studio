@@ -17,11 +17,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 type CustomerColumnsProps = {
+  onViewDetails: (customer: Customer) => void;
   onEdit: (customer: Customer) => void;
   onDelete: (customer: Customer) => void;
 };
 
-export const getCustomerColumns = ({ onEdit, onDelete }: CustomerColumnsProps): ColumnDef<Customer>[] => [
+export const getCustomerColumns = ({ onViewDetails, onEdit, onDelete }: CustomerColumnsProps): ColumnDef<Customer>[] => [
   {
     accessorKey: 'name',
     header: 'Nama',
@@ -43,6 +44,9 @@ export const getCustomerColumns = ({ onEdit, onDelete }: CustomerColumnsProps): 
   {
     accessorKey: 'address',
     header: 'Alamat',
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id))
+    },
   },
   {
     accessorKey: 'phone',
@@ -63,6 +67,9 @@ export const getCustomerColumns = ({ onEdit, onDelete }: CustomerColumnsProps): 
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => onViewDetails(customer)}>
+                Lihat Detail
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => navigator.clipboard.writeText(customer.customerId)}
               >
