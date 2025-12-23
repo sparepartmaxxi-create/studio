@@ -10,10 +10,15 @@ import {
 import type { Product, TransactionItem } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 type TimeRange = '7d' | '30d' | '12m';
 
-export default function BestSellingProducts() {
+interface BestSellingProductsProps {
+    className?: string;
+}
+
+export default function BestSellingProducts({ className }: BestSellingProductsProps) {
   const { state } = useApp();
   const [timeRange, setTimeRange] = useState<TimeRange>('7d');
 
@@ -62,7 +67,7 @@ export default function BestSellingProducts() {
   }, [state.transactions, state.products, timeRange]);
 
   return (
-    <Card>
+    <Card className={cn(className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div>
             <CardTitle>Produk Terlaris</CardTitle>

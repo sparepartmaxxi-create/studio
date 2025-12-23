@@ -14,10 +14,15 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 type TimeRange = '7d' | '30d' | '12m';
 
-export default function SalesChart() {
+interface SalesChartProps {
+    className?: string;
+}
+
+export default function SalesChart({ className }: SalesChartProps) {
   const { state } = useApp();
   const [timeRange, setTimeRange] = useState<TimeRange>('7d');
 
@@ -111,7 +116,7 @@ export default function SalesChart() {
   } satisfies import('@/components/ui/chart').ChartConfig;
 
   return (
-    <Card>
+    <Card className={cn(className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle>Total Penjualan</CardTitle>
         <Tabs

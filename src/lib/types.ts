@@ -48,6 +48,13 @@ export type TransactionItem = {
   subtotal: number;
 };
 
+export type Installment = {
+    paymentId: string;
+    amount: number;
+    date: string;
+    notes?: string;
+}
+
 export type Transaction = {
   transactionId: string;
   kasirId: string;
@@ -63,6 +70,7 @@ export type Transaction = {
   paymentMethod: 'Tunai' | 'QRIS';
   transactionStatus?: 'Kredit' | 'Cash' | 'Tempo'; // For Unit transactions
   dpAmount?: number;
+  installments?: Installment[];
   createdAt: string;
 };
 
