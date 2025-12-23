@@ -93,18 +93,7 @@ export const getProductColumns = (
   selectColumn,
   {
     accessorKey: 'name',
-    header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className="p-0 hover:bg-transparent"
-          >
-            Nama Produk
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
+    header: 'Nama Produk',
     cell: ({ row }) => {
       const product = row.original;
       return (
@@ -122,8 +111,12 @@ export const getProductColumns = (
     },
   },
   {
-    accessorKey: 'category',
-    header: 'Kategori',
+    accessorKey: 'barcode',
+    header: 'SKU',
+  },
+  {
+    accessorKey: 'shelfLocation',
+    header: 'Rak',
   },
   {
     accessorKey: 'priceSell',
@@ -134,7 +127,7 @@ export const getProductColumns = (
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="p-0 hover:bg-transparent"
         >
-          Harga Jual
+          Harga
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -148,31 +141,6 @@ export const getProductColumns = (
       }).format(amount);
 
       return <div className="font-medium">{formatted}</div>;
-    },
-  },
-  {
-    accessorKey: 'stock',
-    header: ({ column }) => {
-        return (
-          <div className='text-center'>
-            <Button
-              variant="ghost"
-              onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-              className="p-0 hover:bg-transparent"
-            >
-              Stok
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        );
-      },
-    cell: ({ row }) => {
-        const stock = row.getValue('stock') as number;
-        return <div className="text-center">
-            <Badge variant={stock < 20 ? "destructive" : "secondary"}>
-                {stock}
-            </Badge>
-        </div>
     },
   },
   actionsColumn(props.onViewDetails, props.onEdit, props.onDelete),

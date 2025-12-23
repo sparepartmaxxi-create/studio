@@ -43,7 +43,6 @@ export default function ProductsPage() {
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [rowSelection, setRowSelection] = useState({});
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [globalFilter, setGlobalFilter] = useState('');
 
   const filteredProducts = useMemo(() => {
     if (view === 'selection') return [];
@@ -313,7 +312,7 @@ export default function ProductsPage() {
           Tambah Produk
         </Button>
       </PageHeader>
-       <div className="flex flex-col gap-4">
+       <div className="flex flex-col gap-4 mt-4">
         <div className="flex items-center gap-2 flex-wrap">
             <div className="ml-auto flex items-center gap-2">
                 <input
