@@ -11,8 +11,6 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  getGlobalFacetedRowModel,
-  getGlobalFacetedUniqueValues,
 } from '@tanstack/react-table';
 
 import {
@@ -54,8 +52,6 @@ export function ProductDataTable<TData extends Product, TValue>({
     getSortedRowModel: getSortedRowModel(),
     onRowSelectionChange: setRowSelection,
     onGlobalFilterChange: setGlobalFilter,
-    getGlobalFacetedRowModel: getGlobalFacetedRowModel(),
-    getGlobalFacetedUniqueValues: getGlobalFacetedUniqueValues(),
     getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
