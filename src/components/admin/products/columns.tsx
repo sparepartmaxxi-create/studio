@@ -126,10 +126,6 @@ export const getProductColumns = (
     header: 'SKU',
   },
   {
-    accessorKey: 'shelfLocation',
-    header: 'Rak',
-  },
-  {
     accessorKey: 'priceSell',
     header: ({ column }) => {
       return (
@@ -138,7 +134,7 @@ export const getProductColumns = (
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="p-0 hover:bg-transparent"
         >
-          Harga
+          Harga Jual
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -153,6 +149,10 @@ export const getProductColumns = (
 
       return <div className="font-medium">{formatted}</div>;
     },
+  },
+  {
+    accessorKey: 'shelfLocation',
+    header: 'Rak',
   },
   actionsColumn(props.onViewDetails, props.onEdit, props.onDelete),
 ];
