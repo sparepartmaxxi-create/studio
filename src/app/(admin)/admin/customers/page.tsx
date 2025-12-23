@@ -88,7 +88,7 @@ export default function CustomersPage() {
           Tambah Pelanggan
         </Button>
       </PageHeader>
-      <div className="rounded-lg border shadow-sm">
+      <div className="rounded-lg border shadow-sm mt-4">
         <CustomerDataTable columns={customerColumns} data={state.customers} />
       </div>
 

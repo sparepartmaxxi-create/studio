@@ -6,7 +6,6 @@ import { ProductDataTable } from '@/components/admin/products/data-table';
 import { Button } from '@/components/ui/button';
 import {
   PlusCircle,
-  ChevronDown,
   Upload,
   FileCog,
   ArrowLeft,
@@ -19,8 +18,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
