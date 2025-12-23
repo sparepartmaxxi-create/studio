@@ -3,7 +3,6 @@
 import * as React from 'react';
 import {
   type ColumnDef,
-  type ColumnFiltersState,
   type SortingState,
   type RowSelectionState,
   flexRender,
@@ -12,10 +11,8 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  type VisibilityState,
   getGlobalFacetedRowModel,
   getGlobalFacetedUniqueValues,
-  getGlobalFacetedMinMaxValues,
 } from '@tanstack/react-table';
 
 import {
@@ -27,7 +24,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { Product } from '@/lib/types';
 
 interface DataTableProps<TData extends Product, TValue> {
@@ -60,7 +56,6 @@ export function ProductDataTable<TData extends Product, TValue>({
     onGlobalFilterChange: setGlobalFilter,
     getGlobalFacetedRowModel: getGlobalFacetedRowModel(),
     getGlobalFacetedUniqueValues: getGlobalFacetedUniqueValues(),
-    getGlobalFacetedMinMaxValues: getGlobalFacetedMinMaxValues(),
     getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
