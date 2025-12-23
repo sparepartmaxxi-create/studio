@@ -25,6 +25,7 @@ interface AppState {
   products: Product[];
   transactions: Transaction[];
   currentUser: User | null;
+  logoUrl: string | null;
 }
 
 type Action =
@@ -40,7 +41,8 @@ type Action =
   | { type: 'DELETE_USER'; payload: string }
   | { type: 'ADD_CUSTOMER'; payload: Customer }
   | { type: 'UPDATE_CUSTOMER'; payload: Customer }
-  | { type: 'DELETE_CUSTOMER'; payload: string };
+  | { type: 'DELETE_CUSTOMER'; payload: string }
+  | { type: 'SET_LOGO'; payload: string };
 
 
 const adminUser = initialUsers.find(u => u.role === 'admin');
@@ -51,6 +53,7 @@ const initialState: AppState = {
   products: initialProducts,
   transactions: initialTransactions,
   currentUser: adminUser || null,
+  logoUrl: null,
 };
 
 const AppContext = createContext<{
@@ -124,6 +127,8 @@ function appReducer(state: AppState, action: Action): AppState {
         ...state,
         customers: state.customers.filter((c) => c.customerId !== action.payload),
       };
+    case 'SET_LOGO':
+      return { ...state, logoUrl: action.payload };
     default:
       return state;
   }
