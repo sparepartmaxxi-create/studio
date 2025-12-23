@@ -28,7 +28,11 @@ import { ReceiptDialog } from './receipt-dialog';
 import type { Transaction } from '@/lib/types';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
-export default function PosSystem() {
+interface PosSystemProps {
+  productCategory?: 'unit' | 'sparepart';
+}
+
+export default function PosSystem({ productCategory }: PosSystemProps) {
   const { state, dispatch } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -39,12 +43,22 @@ export default function PosSystem() {
   const [discountValue, setDiscountValue] = useState(0);
 
   const filteredProducts = useMemo(() => {
-    return state.products.filter(
+    let products = state.products;
+    if (productCategory) {
+      const categoryString = productCategory.charAt(0).toUpperCase() + productCategory.slice(1);
+      products = products.filter(p => p.category === categoryString);
+    }
+
+    if (!searchTerm) {
+      return products;
+    }
+    
+    return products.filter(
       (product) =>
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.barcode.includes(searchTerm)
     );
-  }, [state.products, searchTerm]);
+  }, [state.products, searchTerm, productCategory]);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
