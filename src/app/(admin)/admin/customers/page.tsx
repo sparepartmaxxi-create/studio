@@ -1,12 +1,12 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useApp } from '@/components/app-provider';
 import PageHeader from '@/components/admin/page-header';
 import { getCustomerColumns } from '@/components/admin/customers/columns';
 import { CustomerDataTable } from '@/components/admin/customers/data-table';
 import { Button } from '@/components/ui/button';
 import { FileDown, PlusCircle } from 'lucide-react';
-import type { Customer } from '@/lib/types';
+import type { Customer, Transaction } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { CustomerFormDialog } from '@/components/admin/customers/customer-form-dialog';
 import * as XLSX from 'xlsx';
@@ -30,9 +30,35 @@ export default function CustomersPage() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
 
-  const customerTransactions = state.transactions.filter(
-    (tx) => tx.customerId === selectedCustomer?.customerId
-  );
+  const { unitTransactions, sparepartTransactions } = useMemo(() => {
+    if (!selectedCustomer) {
+      return { unitTransactions: [], sparepartTransactions: [] };
+    }
+    const customerTransactions = state.transactions.filter(
+      (tx) => tx.customerId === selectedCustomer.customerId
+    );
+
+    const unitTx: Transaction[] = [];
+    const sparepartTx: Transaction[] = [];
+
+    customerTransactions.forEach((tx) => {
+      const isUnitTx = tx.items.some(item => {
+        const product = state.products.find(p => p.productId === item.productId);
+        return product?.category === 'Unit';
+      });
+      if (isUnitTx) {
+        unitTx.push(tx);
+      } else {
+        sparepartTx.push(tx);
+      }
+    });
+
+    return { 
+      unitTransactions: unitTx.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()), 
+      sparepartTransactions: sparepartTx.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    };
+  }, [selectedCustomer, state.transactions, state.products]);
+
 
   const handleOpenForm = (customer: Customer | null = null) => {
     setSelectedCustomer(customer);
@@ -132,7 +158,8 @@ export default function CustomersPage() {
       {selectedCustomer && (
         <CustomerDetailDialog
           customer={selectedCustomer}
-          transactions={customerTransactions}
+          unitTransactions={unitTransactions}
+          sparepartTransactions={sparepartTransactions}
           isOpen={isDetailOpen}
           onOpenChange={setIsDetailOpen}
         />
