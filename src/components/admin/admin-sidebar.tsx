@@ -10,6 +10,7 @@ import {
   UsersRound,
   LogOut,
   Settings,
+  ShoppingCart,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 
 const navItems = [
   { href: '/admin/dashboard', icon: Home, label: 'Dashboard' },
+  { href: '/admin/transactions', icon: ShoppingCart, label: 'Transaksi' },
   { href: '/admin/products', icon: Package, label: 'Produk' },
   { href: '/admin/customers', icon: UsersRound, label: 'Pelanggan' },
   { href: '/admin/reports', icon: BarChart3, label: 'Laporan' },
