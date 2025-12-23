@@ -41,7 +41,9 @@ export default function LoginForm() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setTimeout(() => {
-      const user = state.users.find((u) => u.email === values.email);
+      const user = state.users.find(
+        (u) => u.email === values.email && u.password === values.password
+      );
 
       if (user) {
         dispatch({ type: 'SET_CURRENT_USER', payload: user });
