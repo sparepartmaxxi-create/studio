@@ -89,6 +89,12 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
                   {new Date(transaction.createdAt).toLocaleString('id-ID')}
                 </span>
               </div>
+              {transaction.customerName && (
+                <div className="flex justify-between">
+                    <span>Pelanggan:</span>
+                    <span>{transaction.customerName}</span>
+                </div>
+              )}
             </div>
             <div className="my-4"></div>
             <div className="space-y-2">

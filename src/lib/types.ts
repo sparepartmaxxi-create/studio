@@ -49,6 +49,8 @@ export type Transaction = {
   transactionId: string;
   kasirId: string;
   kasirName:string;
+  customerId?: string;
+  customerName?: string;
   items: TransactionItem[];
   subtotal: number;
   discountValue?: number;

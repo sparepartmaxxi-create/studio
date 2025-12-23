@@ -16,6 +16,7 @@ import {
   ShoppingCart,
   Trash2,
   Percent,
+  User,
 } from 'lucide-react';
 import { useApp } from '../app-provider';
 import type { Product, CartItem } from '@/lib/types';
@@ -27,6 +28,13 @@ import { Label } from '../ui/label';
 import { ReceiptDialog } from './receipt-dialog';
 import type { Transaction } from '@/lib/types';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface PosSystemProps {
   productCategory?: 'unit' | 'sparepart';
@@ -41,6 +49,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [discountType, setDiscountType] = useState<'percentage' | 'amount'>('amount');
   const [discountValue, setDiscountValue] = useState(0);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>(undefined);
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
@@ -96,6 +105,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const clearCart = () => {
     setCart([]);
     setDiscountValue(0);
+    setSelectedCustomerId(undefined);
   };
 
   const { subtotal, discountAmount, total } = useMemo(() => {
@@ -125,10 +135,14 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const handlePayment = () => {
     if (cart.length === 0) return;
     
+    const selectedCustomer = state.customers.find(c => c.customerId === selectedCustomerId);
+
     const newTransaction: Transaction = {
       transactionId: `trx${Date.now()}`,
       kasirId: state.currentUser?.uid || 'unknown',
       kasirName: state.currentUser?.name || 'Unknown',
+      customerId: selectedCustomer?.customerId,
+      customerName: selectedCustomer?.name,
       items: cart.map(item => ({
         productId: item.product.productId,
         name: item.product.name,
@@ -234,7 +248,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="pb-4">
-            <ScrollArea className="h-[calc(100vh-42rem)]">
+            <ScrollArea className="h-[calc(100vh-48rem)]">
               {cart.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
                   <ShoppingCart className="h-12 w-12" />
@@ -291,6 +305,21 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             <>
               <Separator />
                <CardContent className="p-4 space-y-4">
+                <Select value={selectedCustomerId} onValueChange={setSelectedCustomerId}>
+                    <SelectTrigger>
+                        <User className="mr-2 h-4 w-4 text-muted-foreground" />
+                        <SelectValue placeholder="Pilih Pelanggan (Opsional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="none">Tanpa Pelanggan</SelectItem>
+                        {state.customers.map((customer) => (
+                        <SelectItem key={customer.customerId} value={customer.customerId}>
+                            {customer.name}
+                        </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
                 <div className="flex items-center gap-2">
                     <Input
                       type="number"
@@ -337,16 +366,18 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                             }).format(subtotal)}
                         </span>
                     </div>
-                    <div className="flex justify-between text-destructive">
-                        <span>Diskon</span>
-                        <span>
-                            - {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                            minimumFractionDigits: 0,
-                            }).format(discountAmount)}
-                        </span>
-                    </div>
+                    {discountAmount > 0 && (
+                        <div className="flex justify-between text-destructive">
+                            <span>Diskon</span>
+                            <span>
+                                - {new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                minimumFractionDigits: 0,
+                                }).format(discountAmount)}
+                            </span>
+                        </div>
+                    )}
                 </div>
                  <Separator />
                 <div className="flex justify-between font-bold text-lg font-headline">

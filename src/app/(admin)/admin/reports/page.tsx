@@ -53,6 +53,7 @@ const TransactionHistoryTable = ({
             <TableRow>
               <TableHead>Tanggal</TableHead>
               <TableHead>ID Transaksi</TableHead>
+              <TableHead>Pelanggan</TableHead>
               <TableHead>Item</TableHead>
               <TableHead>Kasir</TableHead>
               <TableHead className="text-right">Total</TableHead>
@@ -65,6 +66,7 @@ const TransactionHistoryTable = ({
                 <TableCell className="font-mono text-xs">
                   {tx.transactionId}
                 </TableCell>
+                <TableCell>{tx.customerName || '-'}</TableCell>
                 <TableCell>
                   {tx.items.map((item) => (
                     <div key={item.productId}>

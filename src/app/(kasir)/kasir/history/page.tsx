@@ -53,6 +53,11 @@ export default function HistoryPage() {
                         <CardDescription>
                             {new Date(trx.createdAt).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' })}
                         </CardDescription>
+                        {trx.customerName && (
+                          <CardDescription className="pt-1 font-medium">
+                            Pelanggan: {trx.customerName}
+                          </CardDescription>
+                        )}
                     </div>
                     <Badge variant={trx.paymentMethod === 'QRIS' ? 'accent' : 'secondary'}>{trx.paymentMethod}</Badge>
                 </div>
