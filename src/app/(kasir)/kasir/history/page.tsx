@@ -21,6 +21,14 @@ export default function HistoryPage() {
     (t) => t.kasirId === currentUser?.uid
   ).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+      }).format(amount)
+  }
+
   return (
     <div className="container mx-auto">
       <PageHeader
@@ -55,24 +63,29 @@ export default function HistoryPage() {
                     <div key={item.productId} className="flex justify-between text-sm">
                       <span>{item.name} <span className="text-muted-foreground">x{item.qty}</span></span>
                       <span>
-                        {new Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          minimumFractionDigits: 0,
-                        }).format(item.subtotal)}
+                        {formatCurrency(item.subtotal)}
                       </span>
                     </div>
                   ))}
                 </div>
+                {(trx.discountAmount && trx.discountAmount > 0) && (
+                    <>
+                        <Separator className="my-2"/>
+                        <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Subtotal</span>
+                            <span>{formatCurrency(trx.subtotal)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm text-destructive">
+                            <span >Diskon</span>
+                            <span>-{formatCurrency(trx.discountAmount)}</span>
+                        </div>
+                    </>
+                )}
               </CardContent>
               <Separator />
               <CardFooter className="pt-4 flex justify-between font-bold">
                 <span>Total</span>
-                <span>{new Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          minimumFractionDigits: 0,
-                        }).format(trx.total)}</span>
+                <span>{formatCurrency(trx.total)}</span>
               </CardFooter>
             </Card>
           ))}

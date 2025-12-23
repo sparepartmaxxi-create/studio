@@ -50,6 +50,10 @@ export type Transaction = {
   kasirId: string;
   kasirName:string;
   items: TransactionItem[];
+  subtotal: number;
+  discountValue?: number;
+  discountType?: 'percentage' | 'amount';
+  discountAmount?: number;
   total: number;
   paymentMethod: 'Tunai' | 'QRIS';
   createdAt: string;

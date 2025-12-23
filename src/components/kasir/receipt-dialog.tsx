@@ -9,8 +9,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { Transaction } from '@/lib/types';
-import Logo from '../logo';
-import { Separator } from '../ui/separator';
 import { useApp } from '../app-provider';
 import { useRef } from 'react';
 import { Printer } from 'lucide-react';
@@ -44,6 +42,10 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
       Cetak Struk
     </Button>
   );
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('id-ID', {}).format(amount);
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -96,10 +98,10 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
                   <div className="flex justify-between">
                     <p>
                       {item.qty} x{' '}
-                      {new Intl.NumberFormat('id-ID', {}).format(item.price)}
+                      {formatCurrency(item.price)}
                     </p>
                     <p>
-                      {new Intl.NumberFormat('id-ID', {}).format(item.subtotal)}
+                      {formatCurrency(item.subtotal)}
                     </p>
                   </div>
                 </div>
@@ -107,10 +109,20 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
             </div>
             <div className="my-4"></div>
             <div className="space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span>Subtotal:</span>
+                <span>Rp {formatCurrency(transaction.subtotal)}</span>
+              </div>
+              {transaction.discountAmount && transaction.discountAmount > 0 ? (
+                <div className="flex justify-between">
+                    <span>Diskon:</span>
+                    <span>-Rp {formatCurrency(transaction.discountAmount)}</span>
+                </div>
+              ) : null}
               <div className="flex justify-between font-bold">
                 <span>Total:</span>
                 <span>
-                  Rp {new Intl.NumberFormat('id-ID', {}).format(transaction.total)}
+                  Rp {formatCurrency(transaction.total)}
                 </span>
               </div>
               <div className="flex justify-between">

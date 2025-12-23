@@ -13,9 +13,9 @@ import {
   Search,
   PlusCircle,
   MinusCircle,
-  XCircle,
   ShoppingCart,
   Trash2,
+  Percent,
 } from 'lucide-react';
 import { useApp } from '../app-provider';
 import type { Product, CartItem } from '@/lib/types';
@@ -26,6 +26,7 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { ReceiptDialog } from './receipt-dialog';
 import type { Transaction } from '@/lib/types';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export default function PosSystem() {
   const { state, dispatch } = useApp();
@@ -34,6 +35,8 @@ export default function PosSystem() {
   const [paymentMethod, setPaymentMethod] = useState<'Tunai' | 'QRIS'>('Tunai');
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
+  const [discountType, setDiscountType] = useState<'percentage' | 'amount'>('amount');
+  const [discountValue, setDiscountValue] = useState(0);
 
   const filteredProducts = useMemo(() => {
     return state.products.filter(
@@ -78,19 +81,36 @@ export default function PosSystem() {
 
   const clearCart = () => {
     setCart([]);
+    setDiscountValue(0);
   };
 
-  const cartTotal = useMemo(() => {
-    return cart.reduce(
+  const { subtotal, discountAmount, total } = useMemo(() => {
+    const currentSubtotal = cart.reduce(
       (total, item) => total + item.product.priceSell * item.qty,
       0
     );
-  }, [cart]);
+
+    let currentDiscountAmount = 0;
+    if (discountValue > 0) {
+      if (discountType === 'percentage') {
+        currentDiscountAmount = (currentSubtotal * discountValue) / 100;
+      } else {
+        currentDiscountAmount = discountValue;
+      }
+    }
+    
+    // Ensure discount doesn't exceed subtotal
+    currentDiscountAmount = Math.min(currentSubtotal, currentDiscountAmount);
+
+    const currentTotal = currentSubtotal - currentDiscountAmount;
+
+    return { subtotal: currentSubtotal, discountAmount: currentDiscountAmount, total: currentTotal };
+  }, [cart, discountType, discountValue]);
+
 
   const handlePayment = () => {
     if (cart.length === 0) return;
     
-    // In a real app, this would be a server-side operation
     const newTransaction: Transaction = {
       transactionId: `trx${Date.now()}`,
       kasirId: state.currentUser?.uid || 'unknown',
@@ -102,7 +122,11 @@ export default function PosSystem() {
         price: item.product.priceSell,
         subtotal: item.product.priceSell * item.qty,
       })),
-      total: cartTotal,
+      subtotal,
+      discountType: discountValue > 0 ? discountType : undefined,
+      discountValue: discountValue > 0 ? discountValue : undefined,
+      discountAmount: discountValue > 0 ? discountAmount : undefined,
+      total,
       paymentMethod,
       createdAt: new Date().toISOString(),
     };
@@ -195,8 +219,8 @@ export default function PosSystem() {
               <ShoppingCart className="h-5 w-5" />
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-[calc(100vh-32rem)]">
+          <CardContent className="pb-4">
+            <ScrollArea className="h-[calc(100vh-42rem)]">
               {cart.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
                   <ShoppingCart className="h-12 w-12" />
@@ -252,8 +276,32 @@ export default function PosSystem() {
           {cart.length > 0 && (
             <>
               <Separator />
-              <CardContent className="p-4 space-y-4">
-                <RadioGroup defaultValue="Tunai" onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)}>
+               <CardContent className="p-4 space-y-4">
+                <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      placeholder="Nilai Diskon"
+                      className="h-9"
+                      value={discountValue || ''}
+                      onChange={(e) => setDiscountValue(parseFloat(e.target.value) || 0)}
+                    />
+                    <ToggleGroup 
+                      type="single" 
+                      variant="outline"
+                      value={discountType}
+                      onValueChange={(value: 'percentage' | 'amount') => {
+                        if (value) setDiscountType(value);
+                      }}
+                    >
+                      <ToggleGroupItem value="amount" aria-label="Diskon nominal" className="h-9">
+                        IDR
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="percentage" aria-label="Diskon persen" className="h-9">
+                        <Percent className="h-4 w-4" />
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                </div>
+                <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Tunai" id="r-cash" />
                     <Label htmlFor="r-cash">Tunai</Label>
@@ -264,6 +312,29 @@ export default function PosSystem() {
                   </div>
                 </RadioGroup>
                 <Separator />
+                <div className="space-y-1 text-sm">
+                   <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>
+                            {new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            minimumFractionDigits: 0,
+                            }).format(subtotal)}
+                        </span>
+                    </div>
+                    <div className="flex justify-between text-destructive">
+                        <span>Diskon</span>
+                        <span>
+                            - {new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            minimumFractionDigits: 0,
+                            }).format(discountAmount)}
+                        </span>
+                    </div>
+                </div>
+                 <Separator />
                 <div className="flex justify-between font-bold text-lg font-headline">
                   <span>Total</span>
                   <span>
@@ -271,7 +342,7 @@ export default function PosSystem() {
                       style: 'currency',
                       currency: 'IDR',
                       minimumFractionDigits: 0,
-                    }).format(cartTotal)}
+                    }).format(total)}
                   </span>
                 </div>
               </CardContent>
