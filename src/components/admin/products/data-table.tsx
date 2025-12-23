@@ -11,6 +11,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  ColumnFiltersState,
 } from '@tanstack/react-table';
 
 import {
@@ -23,14 +24,13 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import type { Product } from '@/lib/types';
+import { Input } from '@/components/ui/input';
 
 interface DataTableProps<TData extends Product, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   rowSelection: RowSelectionState;
   setRowSelection: React.Dispatch<React.SetStateAction<RowSelectionState>>;
-  globalFilter: string;
-  setGlobalFilter: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export function ProductDataTable<TData extends Product, TValue>({
@@ -38,10 +38,11 @@ export function ProductDataTable<TData extends Product, TValue>({
   data,
   rowSelection,
   setRowSelection,
-  globalFilter,
-  setGlobalFilter,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  );
   
   const table = useReactTable({
     data,
@@ -51,17 +52,27 @@ export function ProductDataTable<TData extends Product, TValue>({
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     onRowSelectionChange: setRowSelection,
-    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
       rowSelection,
-      globalFilter,
+      columnFilters,
     },
   });
 
   return (
     <div>
+       <div className="flex items-center p-4">
+        <Input
+          placeholder="Cari nama produk..."
+          value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
+          onChange={(event) =>
+            table.getColumn('name')?.setFilterValue(event.target.value)
+          }
+          className="max-w-sm"
+        />
+      </div>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

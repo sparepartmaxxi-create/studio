@@ -315,13 +315,7 @@ export default function ProductsPage() {
       </PageHeader>
        <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 flex-wrap">
-            <Input
-              placeholder="Cari berdasarkan semua keterangan..."
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              className="max-w-sm"
-            />
-             <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-2">
                 <input
                     type="file"
                     ref={fileInputRef}
@@ -364,8 +358,6 @@ export default function ProductsPage() {
             data={filteredProducts}
             rowSelection={rowSelection}
             setRowSelection={setRowSelection}
-            globalFilter={globalFilter}
-            setGlobalFilter={setGlobalFilter}
             />
         </div>
       </div>
