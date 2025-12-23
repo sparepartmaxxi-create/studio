@@ -30,7 +30,16 @@ type TaskColumnsProps = {
 export const getTaskColumns = ({ users, onStatusChange, onDelete }: TaskColumnsProps): ColumnDef<Task>[] => [
   {
     accessorKey: 'title',
-    header: 'Tugas',
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        className="p-0 hover:bg-transparent"
+      >
+        Tugas
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
       const task = row.original;
       return (
@@ -61,7 +70,16 @@ export const getTaskColumns = ({ users, onStatusChange, onDelete }: TaskColumnsP
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        className="p-0 hover:bg-transparent"
+      >
+        Status
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
       const status = row.getValue('status') as Task['status'];
       return (

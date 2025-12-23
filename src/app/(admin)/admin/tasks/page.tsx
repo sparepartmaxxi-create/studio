@@ -115,7 +115,7 @@ export default function TasksPage() {
           Beri Tugas Baru
         </Button>
       </PageHeader>
-      <div className="rounded-lg border shadow-sm">
+      <div className="rounded-lg border shadow-sm mt-4">
         <TaskDataTable columns={taskColumns} data={state.tasks} />
       </div>
 

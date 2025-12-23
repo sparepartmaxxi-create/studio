@@ -43,7 +43,18 @@ export const userColumns: ColumnDef<User>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="p-0 hover:bg-transparent"
+        >
+          Nama
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
     cell: ({ row }) => {
       const user = row.original;
       return (
@@ -65,7 +76,18 @@ export const userColumns: ColumnDef<User>[] = [
   },
   {
     accessorKey: 'role',
-    header: 'Peran',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="p-0 hover:bg-transparent"
+        >
+          Peran
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
     cell: ({ row }) => {
       const role = row.getValue('role') as string;
       return (
