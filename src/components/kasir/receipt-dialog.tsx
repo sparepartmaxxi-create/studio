@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import type { Transaction } from '@/lib/types';
 import { useApp } from '../app-provider';
 import { useRef } from 'react';
-import { Printer } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
+import * as XLSX from 'xlsx';
 
 interface ReceiptDialogProps {
   transaction: Transaction;
@@ -34,12 +35,101 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
       window.location.reload(); // To restore the original state
     }
   };
+
+  const handleExportExcel = () => {
+    const wb = XLSX.utils.book_new();
+
+    // --- Invoice Data ---
+    const invoiceHeader = [
+        ["FAKTUR"],
+        ["maxxi pemalang"],
+        ["Jl. Jend. Sudirman Timur No.123"],
+        ["Pemalang, Jawa Tengah"],
+        [], // Empty row
+        ["No Transaksi:", transaction.transactionId],
+        ["Tanggal:", new Date(transaction.createdAt).toLocaleString('id-ID')],
+        ["Kasir:", transaction.kasirName],
+        ["Pelanggan:", transaction.customerName || "-"],
+    ];
+    
+    const itemsHeader = ["Nama Produk", "Qty", "Harga", "Subtotal"];
+    const itemsData = transaction.items.map(item => [
+        item.name,
+        item.qty,
+        item.price,
+        item.subtotal
+    ]);
+
+    const summaryData = [
+        [], // Empty row
+        ["", "", "Subtotal", transaction.subtotal],
+        ...(transaction.discountAmount && transaction.discountAmount > 0 
+            ? [["", "", "Diskon", -transaction.discountAmount]]
+            : []),
+        ["", "", "Total", transaction.total],
+        ["", "", "Metode Bayar", transaction.paymentMethod],
+    ];
+
+    const invoiceData = [
+        ...invoiceHeader,
+        [],
+        itemsHeader,
+        ...itemsData,
+        ...summaryData
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(invoiceData);
+
+    // --- Styling ---
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, // Merge for "FAKTUR" title
+    ];
+
+    ws['A1'].s = { font: { bold: true, sz: 16 }, alignment: { horizontal: 'center' } };
+    ws['A2'].s = { font: { bold: true }, alignment: { horizontal: 'left' } };
+    
+    const colWidths = [
+      { wch: 30 }, // Column A (Nama Produk)
+      { wch: 10 }, // Column B (Qty)
+      { wch: 15 }, // Column C (Harga/Labels)
+      { wch: 15 }, // Column D (Subtotal/Values)
+    ];
+    ws['!cols'] = colWidths;
+
+    // Right-align currency columns
+    const currencyFormat = "Rp #,##0";
+    itemsData.forEach((_, rowIndex) => {
+        const dataRow = invoiceHeader.length + 2 + rowIndex;
+        const cellC = ws[XLSX.utils.encode_cell({c: 2, r: dataRow})];
+        const cellD = ws[XLSX.utils.encode_cell({c: 3, r: dataRow})];
+        if(cellC) cellC.z = currencyFormat;
+        if(cellD) cellD.z = currencyFormat;
+    });
+
+    summaryData.slice(1).forEach((_, rowIndex) => {
+        const dataRow = invoiceHeader.length + 2 + itemsData.length + rowIndex + 1;
+        const cell = ws[XLSX.utils.encode_cell({c: 3, r: dataRow})];
+        if (cell && typeof cell.v === 'number') {
+            cell.z = currencyFormat;
+        }
+    });
+    
+    XLSX.utils.book_append_sheet(wb, ws, "Faktur");
+    XLSX.writeFile(wb, `faktur_${transaction.transactionId}.xlsx`);
+  };
   
   // A "Print" button that doesn't rely on react-to-print
   const PrintButton = () => (
     <Button type="button" onClick={handlePrint}>
       <Printer className="mr-2 h-4 w-4" />
       Cetak Struk
+    </Button>
+  );
+
+  const ExcelButton = () => (
+    <Button type="button" variant="outline" onClick={handleExportExcel}>
+        <Download className="mr-2 h-4 w-4" />
+        Unduh Excel
     </Button>
   );
 
@@ -153,10 +243,11 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
             </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="print:hidden">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="print:hidden flex-row justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Tutup
           </Button>
+          <ExcelButton />
           <PrintButton />
         </DialogFooter>
       </DialogContent>
