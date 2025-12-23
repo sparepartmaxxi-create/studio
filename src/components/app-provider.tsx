@@ -47,7 +47,8 @@ type Action =
   | { type: 'ADD_TASK'; payload: Task }
   | { type: 'UPDATE_TASK'; payload: Task }
   | { type: 'DELETE_TASK'; payload: string }
-  | { type: 'SET_LOGO'; payload: string };
+  | { type: 'SET_LOGO'; payload: string }
+  | { type: 'ADD_INSTALLMENT'; payload: { transactionId: string; amount: number; notes?: string }};
 
 
 const adminUser = initialUsers.find(u => u.role === 'admin');
@@ -70,9 +71,26 @@ const AppContext = createContext<{
 function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'ADD_TRANSACTION':
+      const transaction = action.payload;
+      let updatedCustomers = [...state.customers];
+
+      if (transaction.customerId) {
+        updatedCustomers = updatedCustomers.map(customer => {
+          if (customer.customerId === transaction.customerId) {
+            return {
+              ...customer,
+              totalTransactions: customer.totalTransactions + 1,
+              totalSpent: customer.totalSpent + transaction.total,
+            };
+          }
+          return customer;
+        });
+      }
+
       return {
         ...state,
-        transactions: [action.payload, ...state.transactions],
+        transactions: [transaction, ...state.transactions],
+        customers: updatedCustomers,
       };
     case 'UPDATE_PRODUCT_STOCK':
       return {
@@ -149,6 +167,26 @@ function appReducer(state: AppState, action: Action): AppState {
       };
     case 'SET_LOGO':
       return { ...state, logoUrl: action.payload };
+    case 'ADD_INSTALLMENT': {
+      return {
+        ...state,
+        transactions: state.transactions.map(tx => {
+          if (tx.transactionId === action.payload.transactionId) {
+            const newInstallment = {
+              paymentId: `pay${Date.now()}`,
+              amount: action.payload.amount,
+              date: new Date().toISOString(),
+              notes: action.payload.notes,
+            };
+            return {
+              ...tx,
+              installments: [...tx.installments, newInstallment],
+            };
+          }
+          return tx;
+        })
+      };
+    }
     default:
       return state;
   }

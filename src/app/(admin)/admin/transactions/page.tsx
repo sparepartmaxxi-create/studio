@@ -2,17 +2,29 @@
 import { useState, useMemo } from 'react';
 import PageHeader from '@/components/admin/page-header';
 import PosSystem from '@/components/kasir/pos-system';
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Car, Wrench, ArrowLeft, Banknote } from 'lucide-react';
-import type { Product, Transaction } from '@/lib/types';
+import { Car, Wrench, ArrowLeft, Banknote, FileDown, PlusCircle } from 'lucide-react';
+import type { Customer, Transaction, Installment } from '@/lib/types';
 import { useApp } from '@/components/app-provider';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import * as XLSX from 'xlsx';
-import { FileDown } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Separator } from '@/components/ui/separator';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -29,19 +41,72 @@ const formatDate = (dateString: string) => {
   });
 };
 
-const CreditTransactionsTable = ({ transactions }: { transactions: Transaction[] }) => {
+const CreditTransactionsTable = ({ transactions, customers }: { transactions: Transaction[], customers: Customer[] }) => {
+  const { dispatch } = useApp();
+  const { toast } = useToast();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+  const [installmentAmount, setInstallmentAmount] = useState<number>(0);
+  const [installmentNotes, setInstallmentNotes] = useState('');
 
-   const handleExport = () => {
-    const dataToExport = transactions.map(tx => ({
+  const handleOpenModal = (transaction: Transaction) => {
+    setSelectedTransaction(transaction);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedTransaction(null);
+    setIsModalOpen(false);
+    setInstallmentAmount(0);
+    setInstallmentNotes('');
+  };
+  
+  const handleAddInstallment = () => {
+    if (!selectedTransaction || installmentAmount <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Input Tidak Valid',
+        description: 'Jumlah angsuran harus lebih dari nol.',
+      });
+      return;
+    }
+
+    dispatch({
+      type: 'ADD_INSTALLMENT',
+      payload: {
+        transactionId: selectedTransaction.transactionId,
+        amount: installmentAmount,
+        notes: installmentNotes,
+      },
+    });
+
+    toast({
+      title: 'Angsuran Ditambahkan',
+      description: `Pembayaran sebesar ${formatCurrency(installmentAmount)} berhasil dicatat.`,
+    });
+    
+    handleCloseModal();
+  };
+
+  const handleExport = () => {
+    const dataToExport = transactions.map(tx => {
+       const customer = customers.find(c => c.customerId === tx.customerId);
+       const totalPaid = (tx.dpAmount || 0) + tx.installments.reduce((sum, inst) => sum + inst.amount, 0);
+       const remainingDebt = tx.total - totalPaid;
+
+       return {
         'ID Transaksi': tx.transactionId,
         'Tanggal': formatDate(tx.createdAt),
         'Pelanggan': tx.customerName || '-',
+        'Alamat': customer?.address || '-',
         'Status': tx.transactionStatus,
         'Total Pinjaman': tx.total,
         'Uang Muka (DP)': tx.dpAmount || 0,
-        'Sisa Pokok': tx.total - (tx.dpAmount || 0),
-        'Kasir': tx.kasirName
-    }));
+        'Total Dibayar': totalPaid,
+        'Sisa Pokok': remainingDebt,
+        'Kasir': tx.kasirName,
+       }
+    });
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Transaksi Kredit');
@@ -64,46 +129,139 @@ const CreditTransactionsTable = ({ transactions }: { transactions: Transaction[]
           Ekspor Data
         </Button>
       </div>
-      <ScrollArea className="h-[calc(100vh-20rem)] mt-4">
-        <div className="rounded-lg border shadow-sm">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tanggal</TableHead>
-                <TableHead>Pelanggan</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total Pinjaman</TableHead>
-                <TableHead className="text-right">Uang Muka</TableHead>
-                <TableHead className="text-right">Sisa Pokok</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((tx) => (
-                <TableRow key={tx.transactionId}>
-                  <TableCell>
-                    <p className="font-medium">{new Date(tx.createdAt).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'})}</p>
-                    <p className="text-xs text-muted-foreground">{tx.transactionId}</p>
-                  </TableCell>
-                  <TableCell>{tx.customerName || '-'}</TableCell>
-                  <TableCell>
-                    <Badge variant={
-                      tx.transactionStatus === 'Kredit' ? 'destructive' : 
-                      tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
-                    }
-                    className={cn(tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80')}
-                    >
-                      {tx.transactionStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">{formatCurrency(tx.total)}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(tx.dpAmount || 0)}</TableCell>
-                  <TableCell className="text-right font-bold">{formatCurrency(tx.total - (tx.dpAmount || 0))}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+      <ScrollArea className="h-[calc(100vh-20rem)] mt-4 pr-4">
+        <Accordion type="single" collapsible className="w-full space-y-2">
+            {transactions.map((tx) => {
+              const customer = customers.find(c => c.customerId === tx.customerId);
+              const totalPaid = (tx.dpAmount || 0) + tx.installments.reduce((sum, inst) => sum + inst.amount, 0);
+              const remainingDebt = tx.total - totalPaid;
+              const isPaidOff = remainingDebt <= 0;
+
+              return (
+                 <AccordionItem value={tx.transactionId} key={tx.transactionId} className="border-b-0">
+                    <Card className={cn("shadow-sm", isPaidOff && "bg-green-100 dark:bg-green-900/30")}>
+                      <AccordionTrigger className="p-4 hover:no-underline text-left">
+                        <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
+                            <div>
+                              <p className="text-xs text-muted-foreground">Pelanggan</p>
+                              <p className="font-semibold">{tx.customerName || '-'}</p>
+                            </div>
+                             <div>
+                                <p className="text-xs text-muted-foreground">Sisa Pokok</p>
+                                <p className={cn("font-semibold", isPaidOff ? "text-green-600" : "text-destructive")}>{formatCurrency(remainingDebt)}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground">Status</p>
+                              <Badge variant={
+                                isPaidOff ? 'default' :
+                                tx.transactionStatus === 'Kredit' ? 'destructive' : 
+                                tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
+                              }
+                              className={cn(
+                                tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80',
+                                isPaidOff && 'bg-green-600 hover:bg-green-600/80'
+                                )}
+                              >
+                                {isPaidOff ? 'Lunas' : tx.transactionStatus}
+                              </Badge>
+                            </div>
+                            <div>
+                                <p className="text-xs text-muted-foreground">Asal</p>
+                                <p className="font-semibold">{customer?.address || 'Tidak diketahui'}</p>
+                            </div>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="px-4 pb-4">
+                          <Separator className="mb-4" />
+                          <div className="space-y-4">
+                            <div className="grid md:grid-cols-2 gap-4 text-sm">
+                                <div className="space-y-1">
+                                    <p className="text-xs text-muted-foreground">ID Transaksi: <span className="font-mono">{tx.transactionId}</span></p>
+                                    <p className="text-xs text-muted-foreground">Tanggal: {formatDate(tx.createdAt)}</p>
+                                    <p className="text-xs text-muted-foreground">Kasir: {tx.kasirName}</p>
+                                </div>
+                                <div className="space-y-2 text-right">
+                                    <div className="flex justify-between"><span className="text-muted-foreground">Total Pinjaman:</span> <span className="font-medium">{formatCurrency(tx.total)}</span></div>
+                                    <div className="flex justify-between"><span className="text-muted-foreground">Uang Muka:</span> <span className="font-medium">{formatCurrency(tx.dpAmount || 0)}</span></div>
+                                    <div className="flex justify-between"><span className="text-muted-foreground">Total Angsuran:</span> <span className="font-medium text-green-600">{formatCurrency(tx.installments.reduce((sum, inst) => sum + inst.amount, 0))}</span></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold mb-2">Riwayat Angsuran</h4>
+                                {tx.installments.length > 0 ? (
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Tanggal</TableHead>
+                                                <TableHead>Catatan</TableHead>
+                                                <TableHead className="text-right">Jumlah</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {tx.installments.map(inst => (
+                                                <TableRow key={inst.paymentId}>
+                                                    <TableCell>{formatDate(inst.date).split('pukul')[0]}</TableCell>
+                                                    <TableCell>{inst.notes}</TableCell>
+                                                    <TableCell className="text-right">{formatCurrency(inst.amount)}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground text-center p-4">Belum ada riwayat angsuran.</p>
+                                )}
+                                {!isPaidOff && (
+                                    <Button size="sm" className="mt-4 w-full" onClick={() => handleOpenModal(tx)}>
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Tambah Pembayaran Angsuran
+                                    </Button>
+                                )}
+                            </div>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </Card>
+                 </AccordionItem>
+              )
+            })}
+        </Accordion>
       </ScrollArea>
+       <Dialog open={isModalOpen} onOpenChange={handleCloseModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tambah Pembayaran Angsuran</DialogTitle>
+            <DialogDescription>
+              Catat pembayaran angsuran untuk transaksi <span className="font-bold">{selectedTransaction?.transactionId}</span>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="amount">Jumlah Pembayaran</Label>
+              <Input
+                id="amount"
+                type="number"
+                value={installmentAmount || ''}
+                onChange={(e) => setInstallmentAmount(Number(e.target.value))}
+                placeholder="cth. 500000"
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="notes">Catatan (Opsional)</Label>
+              <Input
+                id="notes"
+                value={installmentNotes}
+                onChange={(e) => setInstallmentNotes(e.target.value)}
+                placeholder="cth. Pembayaran angsuran ke-2"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCloseModal}>Batal</Button>
+            <Button onClick={handleAddInstallment}>Simpan Pembayaran</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -183,7 +341,7 @@ export default function AdminTransactionsPage() {
         </PageHeader>
         {view === 'kredit' ? (
           <div className="mt-4">
-            <CreditTransactionsTable transactions={creditTransactions} />
+            <CreditTransactionsTable transactions={creditTransactions} customers={state.customers} />
           </div>
         ) : (
           <PosSystem productCategory={view as 'unit' | 'sparepart'} />

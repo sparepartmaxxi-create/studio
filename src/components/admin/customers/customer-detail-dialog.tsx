@@ -49,41 +49,54 @@ const formatDate = (dateString: string) => {
 };
 
 const AngsuranTable = ({ transaction }: { transaction: Transaction}) => {
-    // This is a simulation, as we don't have real payment data
-    const totalAmount = transaction.total;
-    const installments = 12;
-    const monthlyPayment = totalAmount / installments;
-    const paymentHistory = Array.from({ length: 3 }, (_, i) => ({
-        date: new Date(new Date(transaction.createdAt).setMonth(new Date(transaction.createdAt).getMonth() + i + 1)).toISOString(),
-        amount: monthlyPayment,
-        remaining: totalAmount - (monthlyPayment * (i + 1)),
-    }));
+    const totalPaid = (transaction.dpAmount || 0) + transaction.installments.reduce((sum, inst) => sum + inst.amount, 0);
+    const remainingDebt = transaction.total - totalPaid;
 
     return (
         <div className="mt-4">
-            <h5 className="font-semibold text-sm mb-2">Riwayat Pembayaran Angsuran (Simulasi)</h5>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Tanggal Bayar</TableHead>
-                        <TableHead className="text-right">Jumlah</TableHead>
-                        <TableHead className="text-right">Sisa Angsuran</TableHead>
-                    </TableRow>
-                </TableHeader>
+            <h5 className="font-semibold text-sm mb-2">Rincian & Riwayat Pembayaran Angsuran</h5>
+             <Table>
                 <TableBody>
-                    {paymentHistory.map((payment, index) => (
-                        <TableRow key={index}>
-                            <TableCell>{formatDate(payment.date).split('pukul')[0]}</TableCell>
-                            <TableCell className="text-right">{formatCurrency(payment.amount)}</TableCell>
-                            <TableCell className="text-right">{formatCurrency(payment.remaining)}</TableCell>
-                        </TableRow>
-                    ))}
+                    <TableRow>
+                        <TableCell className="text-muted-foreground">Total Pinjaman</TableCell>
+                        <TableCell className="text-right font-medium">{formatCurrency(transaction.total)}</TableCell>
+                    </TableRow>
+                     <TableRow>
+                        <TableCell className="text-muted-foreground">Uang Muka (DP)</TableCell>
+                        <TableCell className="text-right font-medium text-destructive">- {formatCurrency(transaction.dpAmount || 0)}</TableCell>
+                    </TableRow>
+                     <TableRow>
+                        <TableCell className="text-muted-foreground">Total Angsuran Masuk</TableCell>
+                        <TableCell className="text-right font-medium text-green-600">- {formatCurrency(transaction.installments.reduce((sum, inst) => sum + inst.amount, 0))}</TableCell>
+                    </TableRow>
                      <TableRow className="font-bold bg-muted/50">
-                        <TableCell colSpan={2}>Sisa Pokok Hutang</TableCell>
-                        <TableCell className="text-right">{formatCurrency(paymentHistory[paymentHistory.length - 1].remaining)}</TableCell>
+                        <TableCell>Sisa Pokok Hutang</TableCell>
+                        <TableCell className="text-right">{formatCurrency(remainingDebt)}</TableCell>
                     </TableRow>
                 </TableBody>
             </Table>
+            {transaction.installments.length > 0 && (
+                <div className="mt-2">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Tgl. Bayar</TableHead>
+                                <TableHead>Catatan</TableHead>
+                                <TableHead className="text-right">Jumlah</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {transaction.installments.map((inst, index) => (
+                                <TableRow key={index}>
+                                    <TableCell>{formatDate(inst.date).split('pukul')[0]}</TableCell>
+                                    <TableCell>{inst.notes}</TableCell>
+                                    <TableCell className="text-right">{formatCurrency(inst.amount)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+            )}
         </div>
     )
 }
@@ -98,7 +111,11 @@ const TransactionAccordion = ({ transactions }: { transactions: Transaction[] })
     }
     return (
          <Accordion type="single" collapsible className="w-full space-y-2">
-        {transactions.map(tx => (
+        {transactions.map(tx => {
+          const totalPaid = (tx.dpAmount || 0) + tx.installments.reduce((sum, inst) => sum + inst.amount, 0);
+          const isPaidOff = tx.transactionStatus !== 'Cash' && totalPaid >= tx.total;
+
+          return (
           <AccordionItem value={tx.transactionId} key={tx.transactionId} className="border-b-0">
              <Card className="shadow-sm">
               <AccordionTrigger className="p-4 hover:no-underline text-left">
@@ -115,12 +132,16 @@ const TransactionAccordion = ({ transactions }: { transactions: Transaction[] })
                          <div>
                             <p className="text-xs text-muted-foreground">Status</p>
                             <Badge variant={
-                            tx.transactionStatus === 'Kredit' ? 'destructive' : 
-                            tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
+                              isPaidOff ? 'default' :
+                              tx.transactionStatus === 'Kredit' ? 'destructive' : 
+                              tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
                             }
-                            className={cn(tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80')}
+                            className={cn(
+                              tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80',
+                              isPaidOff && 'bg-green-600 hover:bg-green-600/80'
+                            )}
                             >
-                            {tx.transactionStatus}
+                              {isPaidOff ? 'Lunas' : tx.transactionStatus}
                             </Badge>
                         </div>
                     )}
@@ -139,7 +160,7 @@ const TransactionAccordion = ({ transactions }: { transactions: Transaction[] })
                           <div key={item.productId} className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
                               <div>
                                   <p className="font-medium">{item.name}</p>
-                                  <p className="text-sm text-muted-foreground">{item.qty} pcs/unit</p>
+                                  <p className="text-sm text-muted-foreground">{item.qty.toLocaleString('id-ID')} pcs/unit</p>
                               </div>
                               <p className="font-medium">{formatCurrency(item.subtotal)}</p>
                           </div>
@@ -169,7 +190,8 @@ const TransactionAccordion = ({ transactions }: { transactions: Transaction[] })
               </AccordionContent>
              </Card>
           </AccordionItem>
-        ))}
+          )
+        })}
       </Accordion>
     )
 }
