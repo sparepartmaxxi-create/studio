@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
+    --background: 0 0% 96%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -12,13 +12,13 @@
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 173 80% 40%; /* Teal */
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
+    --secondary: 0 0% 94%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 0 0% 96.1%;
+    --muted: 0 0% 94%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 173 80% 35%; /* Darker Teal */
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 84.2% 60.2%; /* Red for destructive actions */
+    --destructive: 142 76% 36%; /* Green for destructive actions */
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
@@ -32,11 +32,11 @@
   }
  
   .dark {
-    --background: 222 47% 11%;
+    --background: 240 10% 3.9%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 13%;
+    --card: 240 10% 10%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
+    --popover: 240 10% 3.9%;
     --popover-foreground: 210 40% 98%;
     --primary: 173 90% 45%; /* Teal */
     --primary-foreground: 210 40% 98%;
@@ -46,7 +46,7 @@
     --muted-foreground: 215 20% 65%;
     --accent: 173 90% 40%; /* Darker Teal */
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 72% 51%; /* Red */
+    --destructive: 142 76% 36%; /* Green */
     --destructive-foreground: 210 40% 98%;
     --border: 217 32% 19%;
     --input: 217 32% 19%;
