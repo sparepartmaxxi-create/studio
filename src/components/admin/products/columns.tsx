@@ -23,12 +23,7 @@ type ProductColumnsProps = {
     onDelete: (product: Product) => void;
 }
 
-export const productColumns = (
-    onViewDetails: (product: Product) => void,
-    onEdit: (product: Product) => void,
-    onDelete: (product: Product) => void,
-): ColumnDef<Product>[] => [
-  {
+const selectColumn: ColumnDef<Product> = {
     id: 'select',
     header: ({ table }) => (
       <Checkbox
@@ -49,7 +44,53 @@ export const productColumns = (
     ),
     enableSorting: false,
     enableHiding: false,
-  },
+  };
+
+const actionsColumn = (
+    onViewDetails: (product: Product) => void,
+    onEdit: (product: Product) => void,
+    onDelete: (product: Product) => void,
+): ColumnDef<Product> => ({
+    id: 'actions',
+    cell: ({ row }) => {
+      const product = row.original;
+      return (
+        <div className="text-right">
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onViewDetails(product)}>
+                  Lihat Detail
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(product.productId)}
+                >
+                Salin ID Produk
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => onEdit(product)}>Edit Produk</DropdownMenuItem>
+                <DropdownMenuItem 
+                    onClick={() => onDelete(product)}
+                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                >Hapus Produk</DropdownMenuItem>
+            </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+      );
+    },
+    enableSorting: false,
+  });
+
+export const getProductColumns = (
+    props: ProductColumnsProps
+): ColumnDef<Product>[] => [
+  selectColumn,
   {
     accessorKey: 'name',
     header: ({ column }) => {
@@ -134,40 +175,43 @@ export const productColumns = (
         </div>
     },
   },
-  {
-    id: 'actions',
-    cell: ({ row }) => {
-      const product = row.original;
-      return (
-        <div className="text-right">
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => onViewDetails(product)}>
-                  Lihat Detail
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(product.productId)}
-                >
-                Salin ID Produk
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onEdit(product)}>Edit Produk</DropdownMenuItem>
-                <DropdownMenuItem 
-                    onClick={() => onDelete(product)}
-                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                >Hapus Produk</DropdownMenuItem>
-            </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-      );
-    },
-    enableSorting: false,
-  },
+  actionsColumn(props.onViewDetails, props.onEdit, props.onDelete),
 ];
+
+export const getUnitColumns = (
+    props: ProductColumnsProps
+): ColumnDef<Product>[] => [
+    selectColumn,
+    {
+      accessorKey: 'name',
+      header: 'Nama Unit',
+      cell: ({ row }) => {
+        const product = row.original;
+        return (
+          <div className="flex items-center gap-4">
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              width={60}
+              height={60}
+              className="rounded-md object-cover"
+            />
+            <span className="font-medium">{product.name}</span>
+          </div>
+        );
+      },
+    },
+    {
+        accessorKey: 'nomorMesin',
+        header: 'Nomor Mesin',
+    },
+    {
+        accessorKey: 'nomorRangka',
+        header: 'Nomor Rangka',
+    },
+    {
+        accessorKey: 'tahunProduksi',
+        header: 'Tahun',
+    },
+    actionsColumn(props.onViewDetails, props.onEdit, props.onDelete),
+]

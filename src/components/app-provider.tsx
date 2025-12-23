@@ -88,8 +88,8 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'LOGOUT':
        return { ...state, currentUser: adminUser || null };
     case 'ADD_PRODUCT':
-      // Prevent adding duplicate barcodes
-      if (state.products.some(p => p.barcode === action.payload.barcode && p.barcode)) {
+      // Prevent adding duplicate barcodes for spareparts
+      if (action.payload.category === 'Sparepart' && state.products.some(p => p.barcode === action.payload.barcode && p.barcode)) {
         return state;
       }
       return { ...state, products: [action.payload, ...state.products] };

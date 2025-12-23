@@ -1,7 +1,7 @@
 'use client';
 import { useApp } from '@/components/app-provider';
 import PageHeader from '@/components/admin/page-header';
-import { productColumns } from '@/components/admin/products/columns';
+import { getProductColumns, getUnitColumns } from '@/components/admin/products/columns';
 import { ProductDataTable } from '@/components/admin/products/data-table';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { ColumnDef } from '@tanstack/react-table';
 
 export default function ProductsPage() {
   const { state, dispatch } = useApp();
@@ -104,8 +105,7 @@ export default function ProductsPage() {
         let skippedCount = 0;
         json.forEach((row) => {
           if (row['Nama Produk'] && row['Kategori'] && row['Harga Jual'] != null) {
-              const newProduct: Product = {
-                productId: `prod${Date.now()}${Math.floor(Math.random() * 1000)}`,
+              const newProduct: Omit<Product, 'productId' | 'createdAt'> = {
                 name: row['Nama Produk'],
                 barcode: String(row['Barcode'] || ''),
                 category: row['Kategori'],
@@ -115,9 +115,18 @@ export default function ProductsPage() {
                 shelfLocation: row['Lokasi Rak'] || '-',
                 description: row['Deskripsi'] || '',
                 imageUrl: row['URL Gambar'] || `https://picsum.photos/seed/${Math.random()}/400/400`,
-                createdAt: new Date().toISOString(),
+                nomorRangka: row['Nomor Rangka'] || undefined,
+                nomorMesin: row['Nomor Mesin'] || undefined,
+                tahunProduksi: row['Tahun Produksi'] || undefined,
               };
-              dispatch({ type: 'ADD_PRODUCT', payload: newProduct });
+              dispatch({ 
+                type: 'ADD_PRODUCT', 
+                payload: {
+                    ...newProduct,
+                    productId: `prod${Date.now()}${Math.floor(Math.random() * 1000)}`,
+                    createdAt: new Date().toISOString(),
+                } as Product
+            });
               importedCount++;
           } else {
             skippedCount++;
@@ -173,19 +182,23 @@ export default function ProductsPage() {
 
   const handleDownloadTemplate = () => {
     const headers = [
-        ['Nama Produk', 'Barcode', 'Kategori', 'Harga Beli', 'Harga Jual', 'Stok', 'Lokasi Rak', 'Deskripsi', 'URL Gambar']
+        ['Nama Produk', 'Kategori', 'Harga Jual', 'Stok', 'Harga Beli', 'Barcode', 'Nomor Rangka', 'Nomor Mesin', 'Tahun Produksi', 'Lokasi Rak', 'Deskripsi', 'URL Gambar']
     ];
-    const exampleRow = [
-      ['Busi NGK', '123456789012', 'Sparepart', 35000, 50000, 50, 'Rak-C4', 'Busi original untuk motor matic', 'https://picsum.photos/seed/example/400/400']
+    const exampleSparepart = [
+      'Busi NGK', 'Sparepart', 50000, 50, 35000, '123456789012', '', '', '', 'Rak-C4', 'Busi original untuk motor matic', 'https://picsum.photos/seed/example/400/400'
+    ]
+    const exampleUnit = [
+      'Honda Beat', 'Unit', 18500000, 5, 17000000, '', 'MH1ABC...', 'ABC1E...', '2023', 'Showroom', 'Honda Beat CBS ISS', 'https://picsum.photos/seed/honda/400/400'
     ]
 
-    const worksheet = XLSX.utils.aoa_to_sheet([...headers, ...exampleRow]);
+    const worksheet = XLSX.utils.aoa_to_sheet([...headers, exampleSparepart, exampleUnit]);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Produk');
     
     worksheet['!cols'] = [
-        { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
-        { wch: 10 }, { wch: 15 }, { wch: 40 }, { wch: 40 },
+        { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 15 },
+        { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, 
+        { wch: 40 }, { wch: 40 },
     ];
 
     XLSX.writeFile(workbook, 'template_produk.xlsx');
@@ -215,6 +228,18 @@ export default function ProductsPage() {
   
   const pageTitle = view === 'unit' ? "Manajemen Unit" : view === 'sparepart' ? "Manajemen Sparepart" : "Manajemen Produk";
   const pageDescription = view === 'unit' ? "Kelola semua produk unit Anda." : view === 'sparepart' ? "Kelola semua produk sparepart Anda." : "Pilih kategori produk untuk dilihat.";
+
+  const columns: ColumnDef<Product>[] = useMemo(() => {
+    const commonActions = {
+      onViewDetails: handleViewDetails,
+      onEdit: handleOpenForm,
+      onDelete: handleOpenDeleteAlert,
+    }
+    if (view === 'unit') {
+      return getUnitColumns(commonActions);
+    }
+    return getProductColumns(commonActions);
+  }, [view]);
 
   if (view === 'selection') {
     return (
@@ -302,7 +327,7 @@ export default function ProductsPage() {
         </div>
         <div className="rounded-lg border shadow-sm">
             <ProductDataTable
-            columns={productColumns(handleViewDetails, handleOpenForm, handleOpenDeleteAlert)}
+            columns={columns}
             data={filteredProducts}
             rowSelection={rowSelection}
             setRowSelection={setRowSelection}

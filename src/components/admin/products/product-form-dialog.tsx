@@ -27,7 +27,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const productFormSchema = z.object({
   name: z.string().min(3, 'Nama minimal 3 karakter.'),
-  barcode: z.string().optional(),
   category: z.enum(['Unit', 'Sparepart']),
   priceBuy: z.coerce.number().min(0, 'Harga beli tidak boleh negatif.'),
   priceSell: z.coerce.number().min(1, 'Harga jual harus lebih dari 0.'),
@@ -35,6 +34,10 @@ const productFormSchema = z.object({
   shelfLocation: z.string().optional(),
   description: z.string().optional(),
   imageUrl: z.string().url('URL gambar tidak valid.').optional().or(z.literal('')),
+  barcode: z.string().optional(),
+  nomorRangka: z.string().optional(),
+  nomorMesin: z.string().optional(),
+  tahunProduksi: z.string().optional(),
 });
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
@@ -43,7 +46,7 @@ interface ProductFormDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   product: Product | null;
-  onSave: (data: ProductFormValues) => void;
+  onSave: (data: Omit<Product, 'productId' | 'createdAt'>) => void;
   defaultCategory: 'Unit' | 'Sparepart';
 }
 
@@ -66,15 +69,19 @@ export function ProductFormDialog({
       shelfLocation: '',
       description: '',
       imageUrl: '',
+      nomorRangka: '',
+      nomorMesin: '',
+      tahunProduksi: '',
     },
   });
+
+  const category = form.watch('category');
 
   useEffect(() => {
     if (isOpen) {
         if (product) {
             form.reset({
                 name: product.name,
-                barcode: product.barcode,
                 category: product.category === 'Unit' ? 'Unit' : 'Sparepart',
                 priceBuy: product.priceBuy,
                 priceSell: product.priceSell,
@@ -82,11 +89,14 @@ export function ProductFormDialog({
                 shelfLocation: product.shelfLocation,
                 description: product.description,
                 imageUrl: product.imageUrl,
+                barcode: product.barcode,
+                nomorRangka: product.nomorRangka,
+                nomorMesin: product.nomorMesin,
+                tahunProduksi: product.tahunProduksi,
             });
         } else {
             form.reset({
                 name: '',
-                barcode: '',
                 category: defaultCategory,
                 priceBuy: 0,
                 priceSell: 0,
@@ -94,6 +104,10 @@ export function ProductFormDialog({
                 shelfLocation: '',
                 description: '',
                 imageUrl: '',
+                barcode: '',
+                nomorRangka: '',
+                nomorMesin: '',
+                tahunProduksi: '',
             });
         }
     }
@@ -119,29 +133,16 @@ export function ProductFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="name"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Nama Produk</FormLabel>
+                        <FormLabel>{category === 'Unit' ? 'Nama Unit' : 'Nama Produk'}</FormLabel>
                         <FormControl>
-                            <Input placeholder="cth. Motor Matic Honda Beat" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="barcode"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Barcode/SKU</FormLabel>
-                        <FormControl>
-                            <Input placeholder="cth. 111222333444" {...field} />
+                            <Input placeholder={category === 'Unit' ? "cth. Honda Beat" : "cth. Oli MPX"} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -153,7 +154,7 @@ export function ProductFormDialog({
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Kategori</FormLabel>
-                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled>
+                         <Select onValueChange={field.onChange} value={field.value} disabled>
                             <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Pilih kategori produk" />
@@ -168,20 +169,81 @@ export function ProductFormDialog({
                         </FormItem>
                     )}
                 />
+
+                {category === 'Unit' && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="nomorRangka"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Nomor Rangka</FormLabel>
+                          <FormControl>
+                              <Input placeholder="cth. MH1ABC..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="nomorMesin"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Nomor Mesin</FormLabel>
+                          <FormControl>
+                              <Input placeholder="cth. ABC1E..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="tahunProduksi"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Tahun Produksi</FormLabel>
+                          <FormControl>
+                              <Input type="number" placeholder="cth. 2023" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+
+                {category === 'Sparepart' && (
+                   <FormField
+                      control={form.control}
+                      name="barcode"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Barcode/SKU</FormLabel>
+                          <FormControl>
+                              <Input placeholder="cth. 111222333444" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                )}
+                
                 <FormField
                     control={form.control}
-                    name="stock"
+                    name="priceSell"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Stok</FormLabel>
+                        <FormLabel>Harga Jual</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="cth. 15" {...field} />
+                            <Input type="number" placeholder="cth. 18500000" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
-                <FormField
+                 <FormField
                     control={form.control}
                     name="priceBuy"
                     render={({ field }) => (
@@ -196,12 +258,12 @@ export function ProductFormDialog({
                 />
                  <FormField
                     control={form.control}
-                    name="priceSell"
+                    name="stock"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Harga Jual</FormLabel>
+                        <FormLabel>Jumlah Stok</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="cth. 18500000" {...field} />
+                            <Input type="number" placeholder="cth. 15" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -212,7 +274,7 @@ export function ProductFormDialog({
                     name="shelfLocation"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Lokasi Rak</FormLabel>
+                        <FormLabel>Lokasi</FormLabel>
                         <FormControl>
                             <Input placeholder="cth. Showroom atau Rak-A1" {...field} />
                         </FormControl>
@@ -249,7 +311,7 @@ export function ProductFormDialog({
                     />
                 </div>
             </div>
-             <DialogFooter className="pt-4">
+             <DialogFooter className="pt-4 sticky bottom-0 bg-background py-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Batal
               </Button>

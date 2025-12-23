@@ -21,7 +21,10 @@ export type Customer = {
 export type Product = {
   productId: string;
   name: string;
-  barcode: string;
+  barcode?: string;
+  nomorRangka?: string;
+  nomorMesin?: string;
+  tahunProduksi?: string;
   category: 'Unit' | 'Sparepart' | 'Minuman' | 'Makanan Ringan' | 'Kebutuhan Pokok' | 'Peralatan Mandi';
   priceBuy: number;
   priceSell: number;
