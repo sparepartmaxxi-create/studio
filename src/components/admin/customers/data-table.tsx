@@ -23,13 +23,21 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import type { Customer } from '@/lib/types';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function CustomerDataTable<TData, TValue>({
+export function CustomerDataTable<TData extends Customer, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
@@ -58,15 +66,40 @@ export function CustomerDataTable<TData, TValue>({
     },
   });
 
+  const addressOptions = React.useMemo(() => {
+    const addresses = new Set(data.map((customer) => customer.address));
+    return Array.from(addresses);
+  }, [data]);
+
   return (
     <div>
-      <div className="flex items-center p-4">
+      <div className="flex items-center p-4 gap-4">
         <Input
           placeholder="Cari semua kolom..."
           value={globalFilter ?? ''}
           onChange={(event) => setGlobalFilter(String(event.target.value))}
           className="max-w-sm"
         />
+        <Select
+          value={
+            (table.getColumn('address')?.getFilterValue() as string) ?? ''
+          }
+          onValueChange={(value) =>
+            table.getColumn('address')?.setFilterValue(value === 'all' ? '' : value)
+          }
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter Alamat" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Alamat</SelectItem>
+            {addressOptions.map((address) => (
+              <SelectItem key={address} value={address}>
+                {address}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <Table>
         <TableHeader>
