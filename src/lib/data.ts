@@ -62,6 +62,8 @@ export const categories: Category[] = [
   { categoryId: 'cat02', name: 'Makanan Ringan' },
   { categoryId: 'cat03', name: 'Kebutuhan Pokok' },
   { categoryId: 'cat04', name: 'Peralatan Mandi' },
+  { categoryId: 'cat05', name: 'Unit' },
+  { categoryId: 'cat06', name: 'Sparepart' },
 ];
 
 export const products: Product[] = [
@@ -131,6 +133,50 @@ export const products: Product[] = [
     imageUrl: 'https://picsum.photos/seed/106/400/400',
     createdAt: '2023-01-11T11:00:00Z',
   },
+  {
+    productId: 'prod007',
+    name: 'Motor Matic Honda Beat',
+    barcode: '111222333444',
+    category: 'Unit',
+    priceBuy: 17000000,
+    priceSell: 18500000,
+    stock: 15,
+    imageUrl: 'https://picsum.photos/seed/201/400/400',
+    createdAt: '2023-01-15T10:00:00Z',
+  },
+  {
+    productId: 'prod008',
+    name: 'Ban Luar IRC',
+    barcode: '222333444555',
+    category: 'Sparepart',
+    priceBuy: 150000,
+    priceSell: 200000,
+    stock: 50,
+    imageUrl: 'https://picsum.photos/seed/202/400/400',
+    createdAt: '2023-01-15T10:05:00Z',
+  },
+  {
+    productId: 'prod009',
+    name: 'Oli Mesin MPX',
+    barcode: '333444555666',
+    category: 'Sparepart',
+    priceBuy: 45000,
+    priceSell: 60000,
+    stock: 100,
+    imageUrl: 'https://picsum.photos/seed/203/400/400',
+    createdAt: '2023-01-15T10:10:00Z',
+  },
+  {
+    productId: 'prod010',
+    name: 'Motor Sport Yamaha R15',
+    barcode: '444555666777',
+    category: 'Unit',
+    priceBuy: 38000000,
+    priceSell: 41000000,
+    stock: 8,
+    imageUrl: 'https://picsum.photos/seed/204/400/400',
+    createdAt: '2023-01-15T10:15:00Z',
+  }
 ];
 
 export const transactions: Transaction[] = [

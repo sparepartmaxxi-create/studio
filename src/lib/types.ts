@@ -21,7 +21,7 @@ export type Product = {
   productId: string;
   name: string;
   barcode: string;
-  category: string;
+  category: 'Unit' | 'Sparepart' | 'Minuman' | 'Makanan Ringan' | 'Kebutuhan Pokok' | 'Peralatan Mandi';
   priceBuy: number;
   priceSell: number;
   stock: number;
