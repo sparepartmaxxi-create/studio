@@ -43,6 +43,7 @@ export function ProductDataTable<TData extends Product, TValue>({
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
+   const [globalFilter, setGlobalFilter] = React.useState('');
   
   const table = useReactTable({
     data,
@@ -54,22 +55,29 @@ export function ProductDataTable<TData extends Product, TValue>({
     onRowSelectionChange: setRowSelection,
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
     state: {
       sorting,
       rowSelection,
       columnFilters,
+      globalFilter,
     },
   });
+
+  // This is a new change to use global filter instead of column filter
+  const onFilterChange = (value: string) => {
+    setGlobalFilter(value);
+    // Alternatively, to filter a specific column:
+    // table.getColumn('name')?.setFilterValue(value);
+  };
 
   return (
     <div>
        <div className="flex items-center p-4">
         <Input
-          placeholder="Cari nama produk..."
-          value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('name')?.setFilterValue(event.target.value)
-          }
+          placeholder="Cari semua kolom..."
+          value={globalFilter ?? ''}
+          onChange={(event) => setGlobalFilter(event.target.value)}
           className="max-w-sm"
         />
       </div>
@@ -140,3 +148,5 @@ export function ProductDataTable<TData extends Product, TValue>({
     </div>
   );
 }
+
+    

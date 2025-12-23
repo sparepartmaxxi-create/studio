@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -18,6 +18,7 @@ import {
   Percent,
   User,
   Eye,
+  Plus,
 } from 'lucide-react';
 import { useApp } from '../app-provider';
 import type { Product, CartItem } from '@/lib/types';
@@ -37,6 +38,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ProductDetailDialog } from '@/components/admin/products/product-detail-dialog';
+import { type ColumnDef } from '@tanstack/react-table';
+import { ProductDataTable } from '@/components/admin/products/data-table';
+import { Badge } from '../ui/badge';
+
 
 interface PosSystemProps {
   productCategory?: 'unit' | 'sparepart';
@@ -54,6 +59,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>(undefined);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [rowSelection, setRowSelection] = useState({});
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
@@ -188,6 +194,76 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     (tx) => tx.items.some((item) => item.productId === selectedProduct?.productId)
   );
 
+  const transactionTableColumns: ColumnDef<Product>[] = useMemo(() => [
+    {
+      accessorKey: 'name',
+      header: 'Nama Produk',
+      cell: ({ row }) => {
+        const product = row.original;
+        return (
+          <div className="flex items-center gap-4">
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              width={40}
+              height={40}
+              className="rounded-md object-cover"
+            />
+            <span className="font-medium">{product.name}</span>
+          </div>
+        );
+      },
+    },
+    {
+        accessorKey: 'barcode',
+        header: 'SKU',
+    },
+    {
+      accessorKey: 'stock',
+      header: 'Stok',
+      cell: ({ row }) => {
+        const product = row.original;
+        return <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'}>{product.stock}</Badge>;
+      }
+    },
+    {
+      accessorKey: 'priceSell',
+      header: 'Harga',
+      cell: ({ row }) => {
+        const amount = parseFloat(row.getValue('priceSell'));
+        const formatted = new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          minimumFractionDigits: 0,
+        }).format(amount);
+  
+        return <div className="font-medium">{formatted}</div>;
+      },
+    },
+    {
+        accessorKey: 'shelfLocation',
+        header: 'Rak',
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      cell: ({ row }) => {
+        const product = row.original;
+        return (
+          <Button 
+            size="sm" 
+            onClick={() => addToCart(product)} 
+            disabled={product.stock === 0}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Tambah
+          </Button>
+        );
+      },
+    }
+  ], [addToCart]);
+  
+
   return (
     <>
     <div className="grid flex-1 items-start gap-4 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
@@ -205,52 +281,64 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <ScrollArea className="h-[calc(100vh-20rem)]">
-              <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {filteredProducts.map((product) => (
-                  <Card
-                    key={product.productId}
-                    className="overflow-hidden transition-all hover:shadow-md group"
-                  >
-                    <div className="relative">
-                      <Image
-                        src={product.imageUrl}
-                        alt={product.name}
-                        width={200}
-                        height={200}
-                        className="aspect-square w-full object-cover"
-                      />
-                      {product.stock === 0 ? (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                              <p className="text-white font-bold">Stok Habis</p>
-                          </div>
-                      ) : (
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <Button size="icon" variant="secondary" onClick={() => handleViewDetails(product)}>
-                                <Eye className="h-5 w-5"/>
-                            </Button>
-                            <Button size="icon" onClick={() => addToCart(product)}>
-                                <PlusCircle className="h-5 w-5"/>
-                            </Button>
+            {productCategory === 'sparepart' ? (
+                <div className="p-0">
+                     <ProductDataTable
+                        columns={transactionTableColumns}
+                        data={filteredProducts}
+                        rowSelection={rowSelection}
+                        setRowSelection={setRowSelection}
+                     />
+                </div>
+            ) : (
+                <ScrollArea className="h-[calc(100vh-20rem)]">
+                <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {filteredProducts.map((product) => (
+                    <Card
+                        key={product.productId}
+                        className="overflow-hidden transition-all hover:shadow-md group"
+                    >
+                        <div className="relative">
+                        <Image
+                            src={product.imageUrl}
+                            alt={product.name}
+                            width={200}
+                            height={200}
+                            className="aspect-square w-full object-cover"
+                        />
+                        {product.stock === 0 ? (
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                <p className="text-white font-bold">Stok Habis</p>
+                            </div>
+                        ) : (
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                <Button size="icon" variant="secondary" onClick={() => handleViewDetails(product)}>
+                                    <Eye className="h-5 w-5"/>
+                                </Button>
+                                <Button size="icon" onClick={() => addToCart(product)}>
+                                    <PlusCircle className="h-5 w-5"/>
+                                </Button>
+                            </div>
+                        )}
                         </div>
-                      )}
-                    </div>
-                    <div className="p-2">
-                      <h3 className="truncate text-sm font-medium">
-                        {product.name}
-                      </h3>
-                      <p className="text-sm font-bold text-primary">
-                        {new Intl.NumberFormat('id-ID', {
-                          style: 'currency',
-                          currency: 'IDR',
-                          minimumFractionDigits: 0,
-                        }).format(product.priceSell)}
-                      </p>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </ScrollArea>
+                        <div className="p-2">
+                        <h3 className="truncate text-sm font-medium">
+                            {product.name}
+                        </h3>
+                        <p className="text-sm font-bold text-primary">
+                            {new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            minimumFractionDigits: 0,
+                            }).format(product.priceSell)}
+                        </p>
+                        </div>
+                    </Card>
+                    ))}
+                </div>
+                </ScrollArea>
+            )}
+            
           </CardContent>
         </Card>
       </div>
@@ -437,3 +525,5 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     </>
   );
 }
+
+    
