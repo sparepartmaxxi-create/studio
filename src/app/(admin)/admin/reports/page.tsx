@@ -11,15 +11,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Product, Transaction } from '@/lib/types';
+import type { Customer, Product, Transaction } from '@/lib/types';
 import { useMemo, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileDown, FileText, Package, Wrench } from 'lucide-react';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import * as XLSX from 'xlsx';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('id-ID', {
@@ -104,6 +105,109 @@ const TransactionHistoryTable = ({
     </ScrollArea>
   );
 };
+
+const UnitTransactionAccordion = ({ 
+  transactions,
+  customers
+}: { 
+  transactions: Transaction[];
+  customers: Customer[];
+}) => {
+
+  const getKabupaten = (address: string | undefined): string => {
+    if (!address) return 'Tidak Diketahui';
+    const parts = address.split(',');
+    return parts.length > 1 ? parts[1].trim() : parts[0].trim();
+  }
+
+  if (transactions.length === 0) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30">
+        <p className="text-muted-foreground">Tidak ada riwayat transaksi unit.</p>
+      </div>
+    );
+  }
+
+  return (
+    <ScrollArea className="h-[calc(100vh-20rem)] pr-4">
+      <Accordion type="single" collapsible className="w-full space-y-2">
+        {transactions.map(tx => {
+          const customer = customers.find(c => c.customerId === tx.customerId);
+          const kabupaten = getKabupaten(customer?.address);
+
+          return (
+            <AccordionItem value={tx.transactionId} key={tx.transactionId} className="border-b-0">
+               <Card className="shadow-sm">
+                <AccordionTrigger className="p-4 hover:no-underline text-left">
+                  <div className="flex-1 grid grid-cols-3 gap-4 items-center">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Pelanggan</p>
+                        <p className="font-semibold">{tx.customerName || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Status</p>
+                        <Badge variant={
+                          tx.transactionStatus === 'Kredit' ? 'destructive' : 
+                          tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
+                        }
+                        className={cn(tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80')}
+                        >
+                          {tx.transactionStatus}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Asal</p>
+                        <p className="font-semibold">{kabupaten}</p>
+                      </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="px-4 pb-4">
+                    <Separator className="mb-4" />
+                    <div className="space-y-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">ID Transaksi: <span className="font-mono">{tx.transactionId}</span></p>
+                          <p className="text-xs text-muted-foreground">Tanggal: {formatDate(tx.createdAt)}</p>
+                          <p className="text-xs text-muted-foreground">Kasir: {tx.kasirName}</p>
+                        </div>
+
+                        {tx.items.map(item => (
+                            <div key={item.productId} className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
+                                <div>
+                                    <p className="font-medium">{item.name}</p>
+                                    <p className="text-sm text-muted-foreground">{item.qty} unit</p>
+                                </div>
+                                <p className="font-medium">{formatCurrency(item.subtotal)}</p>
+                            </div>
+                        ))}
+                        
+                        <div className="space-y-1 pt-2 border-t">
+                            <div className="flex justify-between text-sm">
+                                <p>Subtotal</p>
+                                <p>{formatCurrency(tx.subtotal)}</p>
+                            </div>
+                            {tx.discountAmount && tx.discountAmount > 0 ? (
+                                <div className="flex justify-between text-sm text-destructive">
+                                    <p>Diskon</p>
+                                    <p>-{formatCurrency(tx.discountAmount)}</p>
+                                </div>
+                            ) : null}
+                            <div className="flex justify-between text-base font-bold">
+                                <p>Total</p>
+                                <p>{formatCurrency(tx.total)}</p>
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+                </AccordionContent>
+               </Card>
+            </AccordionItem>
+          )
+        })}
+      </Accordion>
+    </ScrollArea>
+  )
+}
 
 const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
   const sortedProducts = useMemo(() => {
@@ -192,17 +296,15 @@ export default function ReportsPage() {
             sheetName = 'Transaksi Sparepart';
             break;
         case 'unit':
-            data = unitTransactions.flatMap(tx => tx.items.map(item => ({
+            data = unitTransactions.map(tx => ({
                 'ID Transaksi': tx.transactionId,
                 'Tanggal': formatDate(tx.createdAt),
                 'Kasir': tx.kasirName,
                 'Pelanggan': tx.customerName || '-',
                 'Status': tx.transactionStatus,
-                'Nama Produk': item.name,
-                'Jumlah': item.qty,
-                'Harga Satuan': item.price,
-                'Subtotal': item.subtotal
-            })));
+                'Items': tx.items.map(i => `${i.name} (x${i.qty})`).join(', '),
+                'Total': tx.total
+            }));
             filename = `laporan_transaksi_unit_${new Date().toISOString().slice(0,10)}.xlsx`;
             sheetName = 'Transaksi Unit';
             break;
@@ -308,7 +410,7 @@ export default function ReportsPage() {
       
       <div className="mt-4">
         {view === 'sparepart' && <TransactionHistoryTable transactions={sparepartTransactions} productCategory='sparepart'/>}
-        {view === 'unit' && <TransactionHistoryTable transactions={unitTransactions} productCategory='unit'/>}
+        {view === 'unit' && <UnitTransactionAccordion transactions={unitTransactions} customers={state.customers} />}
         {view === 'incoming' && <IncomingGoodsTable products={state.products} />}
       </div>
     </>
