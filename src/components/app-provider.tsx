@@ -13,13 +13,15 @@ import {
   users as initialUsers,
   products as initialProducts,
   transactions as initialTransactions,
+  customers as initialCustomers,
 } from '@/lib/data';
-import type { Product, Transaction, User } from '@/lib/types';
+import type { Product, Transaction, User, Customer } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
 import { ThemeProvider } from 'next-themes';
 
 interface AppState {
   users: User[];
+  customers: Customer[];
   products: Product[];
   transactions: Transaction[];
   currentUser: User | null;
@@ -35,13 +37,17 @@ type Action =
   | { type: 'DELETE_PRODUCT'; payload: string }
   | { type: 'ADD_USER'; payload: User }
   | { type: 'UPDATE_USER'; payload: User }
-  | { type: 'DELETE_USER'; payload: string };
+  | { type: 'DELETE_USER'; payload: string }
+  | { type: 'ADD_CUSTOMER'; payload: Customer }
+  | { type: 'UPDATE_CUSTOMER'; payload: Customer }
+  | { type: 'DELETE_CUSTOMER'; payload: string };
 
 
 const adminUser = initialUsers.find(u => u.role === 'admin');
 
 const initialState: AppState = {
   users: initialUsers,
+  customers: initialCustomers,
   products: initialProducts,
   transactions: initialTransactions,
   currentUser: adminUser || null,
@@ -71,7 +77,7 @@ function appReducer(state: AppState, action: Action): AppState {
     case 'SET_CURRENT_USER':
       return { ...state, currentUser: action.payload };
     case 'LOGOUT':
-       return { ...state, currentUser: null };
+       return { ...state, currentUser: adminUser || null };
     case 'ADD_PRODUCT':
       return { ...state, products: [action.payload, ...state.products] };
     case 'UPDATE_PRODUCT':
@@ -100,6 +106,20 @@ function appReducer(state: AppState, action: Action): AppState {
           ...state,
           users: state.users.filter((u) => u.uid !== action.payload),
         };
+    case 'ADD_CUSTOMER':
+      return { ...state, customers: [action.payload, ...state.customers] };
+    case 'UPDATE_CUSTOMER':
+      return {
+        ...state,
+        customers: state.customers.map((c) =>
+          c.customerId === action.payload.customerId ? action.payload : c
+        ),
+      };
+    case 'DELETE_CUSTOMER':
+      return {
+        ...state,
+        customers: state.customers.filter((c) => c.customerId !== action.payload),
+      };
     default:
       return state;
   }

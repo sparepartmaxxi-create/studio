@@ -7,6 +7,16 @@ export type User = {
   createdAt: string;
 };
 
+export type Customer = {
+  customerId: string;
+  name: string;
+  email: string;
+  phone: string;
+  createdAt: string;
+  totalTransactions: number;
+  totalSpent: number;
+};
+
 export type Product = {
   productId: string;
   name: string;

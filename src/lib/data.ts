@@ -1,4 +1,4 @@
-import type { User, Product, Category, Transaction } from './types';
+import type { User, Product, Category, Transaction, Customer } from './types';
 
 export const users: User[] = [
   {
@@ -24,6 +24,36 @@ export const users: User[] = [
     password: 'password',
     role: 'kasir',
     createdAt: '2023-01-01T10:06:00Z',
+  },
+];
+
+export const customers: Customer[] = [
+  {
+    customerId: 'cust001',
+    name: 'Andi Pelanggan',
+    email: 'andi.p@example.com',
+    phone: '081234567890',
+    createdAt: '2023-02-15T14:30:00Z',
+    totalTransactions: 5,
+    totalSpent: 520000,
+  },
+  {
+    customerId: 'cust002',
+    name: 'Rina Setiawati',
+    email: 'rina.s@example.com',
+    phone: '082345678901',
+    createdAt: '2023-03-10T11:00:00Z',
+    totalTransactions: 12,
+    totalSpent: 1250000,
+  },
+  {
+    customerId: 'cust003',
+    name: 'Joko Widodo',
+    email: 'joko.w@example.com',
+    phone: '083456789012',
+    createdAt: '2023-05-20T18:00:00Z',
+    totalTransactions: 2,
+    totalSpent: 89000,
   },
 ];
 
