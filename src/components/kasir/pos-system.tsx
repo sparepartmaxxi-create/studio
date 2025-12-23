@@ -70,11 +70,11 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-      }).format(amount)
-  }
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
@@ -181,9 +181,10 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       discountAmount: discountValue > 0 ? discountAmount : undefined,
       total,
       paymentMethod,
-      transactionStatus: productCategory === 'unit' ? transactionStatus : undefined,
+      transactionStatus: productCategory === 'unit' ? transactionStatus : 'Cash',
       dpAmount: productCategory === 'unit' && transactionStatus === 'Kredit' && dpAmount > 0 ? dpAmount : undefined,
       createdAt: new Date().toISOString(),
+      installments: [],
     };
 
     setLastTransaction(newTransaction);
