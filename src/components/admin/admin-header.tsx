@@ -104,12 +104,12 @@ export default function AdminHeader() {
             </BreadcrumbLink>
           </BreadcrumbItem>
           {breadcrumbItems.map((segment, index) => (
-            <>
-                <BreadcrumbSeparator key={index} />
+            <React.Fragment key={`${segment}-${index}`}>
+                <BreadcrumbSeparator />
                 <BreadcrumbItem>
                     <BreadcrumbPage className="capitalize">{segment}</BreadcrumbPage>
                 </BreadcrumbItem>
-            </>
+            </React.Fragment>
           ))}
         </BreadcrumbList>
       </Breadcrumb>
