@@ -50,6 +50,7 @@ export function CustomerDataTable<TData, TValue>({
     getFilteredRowModel: getFilteredRowModel(),
     onRowSelectionChange: setRowSelection,
     onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
       columnFilters,
@@ -62,9 +63,9 @@ export function CustomerDataTable<TData, TValue>({
     <div>
       <div className="flex items-center p-4">
         <Input
-          placeholder="Cari pelanggan..."
-          value={globalFilter}
-          onChange={(event) => setGlobalFilter(event.target.value)}
+          placeholder="Cari pelanggan (nama, email, alamat, hp)..."
+          value={globalFilter ?? ''}
+          onChange={(event) => setGlobalFilter(String(event.target.value))}
           className="max-w-sm"
         />
       </div>
