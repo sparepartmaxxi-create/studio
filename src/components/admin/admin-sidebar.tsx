@@ -27,6 +27,14 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useApp } from '../app-provider';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 
 const navItems = [
   { href: '/admin/dashboard', icon: Home, label: 'Dashboard' },
@@ -53,14 +61,38 @@ export default function AdminSidebar() {
           <Link href="/admin/dashboard" className="flex items-center gap-2 font-semibold">
             <Logo className="h-8 w-auto text-primary" />
           </Link>
-          <Button variant="outline" size="icon" className="ml-auto h-8 w-8 relative">
-            <Bell className="h-4 w-4" />
-            <span className="absolute top-0 right-0 inline-flex h-3 w-3 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </span>
-            <span className="sr-only">Toggle notifications</span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="ml-auto h-8 w-8 relative">
+                <Bell className="h-4 w-4" />
+                <span className="absolute top-0 right-0 inline-flex h-3 w-3 items-center justify-center rounded-full bg-destructive text-xs font-bold text-white">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive/75 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive"></span>
+                </span>
+                <span className="sr-only">Buka notifikasi</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>Notifikasi</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <div className="flex flex-col">
+                  <p className="font-semibold">Tugas Baru</p>
+                  <p className="text-xs text-muted-foreground">Stok Opname ditugaskan untuk Budi Kasir.</p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <div className="flex flex-col">
+                  <p className="font-semibold">Stok Hampir Habis</p>
+                  <p className="text-xs text-muted-foreground">Oli Mesin MPX tersisa 5 buah.</p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+               <DropdownMenuItem className="justify-center text-sm text-muted-foreground hover:text-foreground">
+                Lihat semua notifikasi
+               </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
