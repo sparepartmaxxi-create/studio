@@ -27,10 +27,12 @@ import {
 import { useState, useRef, useMemo } from 'react';
 import type { Product } from '@/lib/types';
 import { ProductDetailDialog } from '@/components/admin/products/product-detail-dialog';
+import { ProductFormDialog } from '@/components/admin/products/product-form-dialog';
 import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 export default function ProductsPage() {
   const { state, dispatch } = useApp();
@@ -38,22 +40,47 @@ export default function ProductsPage() {
   const [view, setView] = useState<'selection' | 'unit' | 'sparepart'>('selection');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [rowSelection, setRowSelection] = useState({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [globalFilter, setGlobalFilter] = useState('');
 
   const filteredProducts = useMemo(() => {
     if (view === 'selection') return [];
-    return state.products.filter((p) => {
-      if (view === 'unit') return p.category === 'Unit';
-      if (view === 'sparepart') return p.category === 'Sparepart';
-      return false;
-    });
+    const category = view === 'unit' ? 'Unit' : 'Sparepart';
+    return state.products.filter((p) => p.category === category);
   }, [state.products, view]);
   
   const handleViewDetails = (product: Product) => {
     setSelectedProduct(product);
     setIsDetailOpen(true);
+  };
+  
+  const handleOpenForm = (product: Product | null = null) => {
+    setSelectedProduct(product);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDeleteAlert = (product: Product) => {
+    setSelectedProduct(product);
+    setIsDeleteAlertOpen(true);
+  };
+
+  const handleCloseDeleteAlert = () => {
+    setSelectedProduct(null);
+    setIsDeleteAlertOpen(false);
+  }
+
+  const handleDeleteProduct = () => {
+    if (selectedProduct) {
+      dispatch({ type: 'DELETE_PRODUCT', payload: selectedProduct.productId });
+      toast({
+        title: 'Produk Dihapus',
+        description: `Produk ${selectedProduct.name} telah dihapus.`,
+      });
+      handleCloseDeleteAlert();
+    }
   };
 
   const productTransactions = state.transactions.filter(
@@ -76,7 +103,6 @@ export default function ProductsPage() {
         let importedCount = 0;
         let skippedCount = 0;
         json.forEach((row) => {
-          // Basic validation to ensure essential columns exist
           if (row['Nama Produk'] && row['Kategori'] && row['Harga Jual'] != null) {
               const newProduct: Product = {
                 productId: `prod${Date.now()}${Math.floor(Math.random() * 1000)}`,
@@ -113,7 +139,6 @@ export default function ProductsPage() {
             description: 'Format file tidak sesuai atau tidak ada produk yang dapat diimpor. Pastikan file Excel memiliki kolom yang benar: Nama Produk, Kategori, Harga Jual, dll.',
           });
       } finally {
-        // Clear the file input
         if(event.target) event.target.value = '';
       }
     };
@@ -150,7 +175,6 @@ export default function ProductsPage() {
     const headers = [
         ['Nama Produk', 'Barcode', 'Kategori', 'Harga Beli', 'Harga Jual', 'Stok', 'Lokasi Rak', 'Deskripsi', 'URL Gambar']
     ];
-    // Add an example row
     const exampleRow = [
       ['Busi NGK', '123456789012', 'Sparepart', 35000, 50000, 50, 'Rak-C4', 'Busi original untuk motor matic', 'https://picsum.photos/seed/example/400/400']
     ]
@@ -159,20 +183,32 @@ export default function ProductsPage() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Produk');
     
-    // Set column widths
     worksheet['!cols'] = [
-        { wch: 30 }, // Nama Produk
-        { wch: 15 }, // Barcode
-        { wch: 15 }, // Kategori
-        { wch: 15 }, // Harga Beli
-        { wch: 15 }, // Harga Jual
-        { wch: 10 }, // Stok
-        { wch: 15 }, // Lokasi Rak
-        { wch: 40 }, // Deskripsi
-        { wch: 40 }, // URL Gambar
+        { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+        { wch: 10 }, { wch: 15 }, { wch: 40 }, { wch: 40 },
     ];
 
     XLSX.writeFile(workbook, 'template_produk.xlsx');
+  };
+  
+  const handleSaveProduct = (productData: Omit<Product, 'productId' | 'createdAt'>) => {
+    if (selectedProduct) {
+      // Update
+      const updatedProduct: Product = { ...selectedProduct, ...productData };
+      dispatch({ type: 'UPDATE_PRODUCT', payload: updatedProduct });
+      toast({ title: 'Produk Diperbarui', description: `Data untuk ${productData.name} telah disimpan.` });
+    } else {
+      // Create
+      const newProduct: Product = {
+        ...productData,
+        productId: `prod${Date.now()}`,
+        createdAt: new Date().toISOString(),
+      };
+      dispatch({ type: 'ADD_PRODUCT', payload: newProduct });
+      toast({ title: 'Produk Ditambahkan', description: `${productData.name} telah ditambahkan ke daftar.` });
+    }
+    setIsFormOpen(false);
+    setSelectedProduct(null);
   };
 
   const selectedRowsCount = Object.keys(rowSelection).length;
@@ -183,10 +219,7 @@ export default function ProductsPage() {
   if (view === 'selection') {
     return (
         <>
-            <PageHeader
-              title={pageTitle}
-              description={pageDescription}
-            />
+            <PageHeader title={pageTitle} description={pageDescription} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                 <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('unit')}>
                     <CardHeader className="flex flex-row items-center gap-4 space-y-0">
@@ -221,7 +254,7 @@ export default function ProductsPage() {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Kembali
         </Button>
-        <Button>
+        <Button onClick={() => handleOpenForm()}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Tambah Produk
         </Button>
@@ -269,7 +302,7 @@ export default function ProductsPage() {
         </div>
         <div className="rounded-lg border shadow-sm">
             <ProductDataTable
-            columns={productColumns(handleViewDetails)}
+            columns={productColumns(handleViewDetails, handleOpenForm, handleOpenDeleteAlert)}
             data={filteredProducts}
             rowSelection={rowSelection}
             setRowSelection={setRowSelection}
@@ -286,6 +319,30 @@ export default function ProductsPage() {
           onOpenChange={setIsDetailOpen}
         />
       )}
+      <ProductFormDialog
+        isOpen={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        onSave={handleSaveProduct}
+        product={selectedProduct}
+        defaultCategory={view === 'unit' ? 'Unit' : 'Sparepart'}
+      />
+       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus produk
+              bernama <span className="font-bold">{selectedProduct?.name}</span> secara permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCloseDeleteAlert}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteProduct} className="bg-destructive hover:bg-destructive/90">
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

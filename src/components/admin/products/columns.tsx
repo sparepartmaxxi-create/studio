@@ -17,7 +17,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 
-export const productColumns = (onViewDetails: (product: Product) => void): ColumnDef<Product>[] => [
+type ProductColumnsProps = {
+    onViewDetails: (product: Product) => void;
+    onEdit: (product: Product) => void;
+    onDelete: (product: Product) => void;
+}
+
+export const productColumns = (
+    onViewDetails: (product: Product) => void,
+    onEdit: (product: Product) => void,
+    onDelete: (product: Product) => void,
+): ColumnDef<Product>[] => [
   {
     id: 'select',
     header: ({ table }) => (
@@ -148,8 +158,11 @@ export const productColumns = (onViewDetails: (product: Product) => void): Colum
                 Salin ID Produk
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Edit Produk</DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">Hapus Produk</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onEdit(product)}>Edit Produk</DropdownMenuItem>
+                <DropdownMenuItem 
+                    onClick={() => onDelete(product)}
+                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                >Hapus Produk</DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
         </div>
