@@ -41,6 +41,7 @@ import { type ColumnDef } from '@tanstack/react-table';
 import { ProductDataTable } from '@/components/admin/products/data-table';
 import { Badge } from '../ui/badge';
 import { Table, TableBody, TableCell, TableRow } from '../ui/table';
+import { useToast } from '@/hooks/use-toast';
 
 interface PosSystemProps {
   productCategory?: 'unit' | 'sparepart';
@@ -48,6 +49,7 @@ interface PosSystemProps {
 
 export default function PosSystem({ productCategory }: PosSystemProps) {
   const { state, dispatch } = useApp();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'Tunai' | 'QRIS'>('Tunai');
@@ -159,6 +161,15 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
 
   const handlePayment = () => {
     if (cart.length === 0) return;
+
+    if (productCategory === 'unit' && (!selectedCustomerId || selectedCustomerId === 'none')) {
+      toast({
+        variant: 'destructive',
+        title: 'Pelanggan Diperlukan',
+        description: 'Pelanggan harus dipilih untuk transaksi unit.',
+      });
+      return;
+    }
     
     const selectedCustomer = state.customers.find(c => c.customerId === selectedCustomerId);
 
