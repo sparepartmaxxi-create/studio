@@ -40,7 +40,7 @@ import { ProductDetailDialog } from '@/components/admin/products/product-detail-
 import { type ColumnDef } from '@tanstack/react-table';
 import { ProductDataTable } from '@/components/admin/products/data-table';
 import { Badge } from '../ui/badge';
-
+import { Table, TableBody, TableCell, TableRow } from '../ui/table';
 
 interface PosSystemProps {
   productCategory?: 'unit' | 'sparepart';
@@ -275,6 +275,25 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     }
   ], [addToCart, formatCurrency]);
   
+
+  const creditDetails = useMemo(() => {
+    if (transactionStatus !== 'Kredit' || total <= 0) return null;
+
+    const sisaPokokPinjaman = total - dpAmount;
+    const tenor = 12; // months, for simulation
+    const bunga = 0.01; // 1% per month simulation
+    const angsuranPokok = sisaPokokPinjaman / tenor;
+    const angsuranBunga = sisaPokokPinjaman * bunga;
+    const angsuranPerBulan = angsuranPokok + angsuranBunga;
+
+    return {
+      hargaUnit: total,
+      dp: dpAmount,
+      sisaPokok: sisaPokokPinjaman,
+      angsuranPerBulan: angsuranPerBulan
+    }
+  }, [total, dpAmount, transactionStatus]);
+
 
   return (
     <>
@@ -519,6 +538,36 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                     {formatCurrency(total)}
                   </span>
                 </div>
+                {creditDetails && (
+                  <>
+                  <Separator />
+                  <div className="space-y-2 text-sm pt-2">
+                    <h4 className="font-medium text-center">Simulasi Kredit</h4>
+                    <Table>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="text-muted-foreground">Harga Unit</TableCell>
+                          <TableCell className="text-right font-medium">{formatCurrency(creditDetails.hargaUnit)}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-muted-foreground">Uang Muka (DP)</TableCell>
+                          <TableCell className="text-right font-medium text-destructive">- {formatCurrency(creditDetails.dp)}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-muted-foreground">Sisa Pokok</TableCell>
+                          <TableCell className="text-right font-bold">{formatCurrency(creditDetails.sisaPokok)}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-muted-foreground">Angsuran / bln</TableCell>
+                          <TableCell className="text-right font-bold text-primary">{formatCurrency(creditDetails.angsuranPerBulan)}
+                            <p className="text-xs text-muted-foreground font-normal">(12x)</p>
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                  </>
+                )}
               </CardContent>
               <CardFooter className="flex-col gap-2 p-4">
                 <Button className="w-full" onClick={handlePayment}>Proses Pembayaran</Button>
