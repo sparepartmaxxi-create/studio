@@ -12,6 +12,7 @@ import {
   Wrench,
   Car,
   Download,
+  FileDown,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -200,6 +201,37 @@ export default function ProductsPage() {
 
     XLSX.writeFile(workbook, 'template_produk.xlsx');
   };
+
+  const handleExportData = () => {
+    if (filteredProducts.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Tidak ada data untuk diekspor',
+        description: 'Pilih kategori produk dan pastikan ada data untuk diekspor.',
+      });
+      return;
+    }
+    const dataToExport = filteredProducts.map(p => ({
+      'ID Produk': p.productId,
+      'Nama Produk': p.name,
+      'Kategori': p.category,
+      'Harga Beli': p.priceBuy,
+      'Harga Jual': p.priceSell,
+      'Stok': p.stock,
+      'Barcode': p.barcode,
+      'Nomor Rangka': p.nomorRangka,
+      'Nomor Mesin': p.nomorMesin,
+      'Tahun Produksi': p.tahunProduksi,
+      'Lokasi Rak': p.shelfLocation,
+      'URL Gambar': p.imageUrl,
+      'Tanggal Dibuat': new Date(p.createdAt).toLocaleString('id-ID'),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, `Daftar Produk ${view}`);
+    XLSX.writeFile(workbook, `produk_${view}_${new Date().toISOString().slice(0,10)}.xlsx`);
+  };
   
   const handleSaveProduct = (productData: Omit<Product, 'productId' | 'createdAt'>) => {
     if (selectedProduct) {
@@ -300,6 +332,10 @@ export default function ProductsPage() {
                  <Button variant="outline" onClick={handleDownloadTemplate}>
                     <Download className="mr-2 h-4 w-4" />
                     Unduh Template
+                </Button>
+                <Button variant="outline" onClick={handleExportData}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Ekspor
                 </Button>
                 <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
                     <Upload className="mr-2 h-4 w-4" />

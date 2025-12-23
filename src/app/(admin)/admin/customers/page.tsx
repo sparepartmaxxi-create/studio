@@ -5,10 +5,11 @@ import PageHeader from '@/components/admin/page-header';
 import { getCustomerColumns } from '@/components/admin/customers/columns';
 import { CustomerDataTable } from '@/components/admin/customers/data-table';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { FileDown, PlusCircle } from 'lucide-react';
 import type { Customer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { CustomerFormDialog } from '@/components/admin/customers/customer-form-dialog';
+import * as XLSX from 'xlsx';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -74,6 +75,23 @@ export default function CustomersPage() {
       setSelectedCustomer(null);
     }
   };
+
+  const handleExportData = () => {
+    const dataToExport = state.customers.map(c => ({
+      'ID Pelanggan': c.customerId,
+      'Nama': c.name,
+      'Email': c.email,
+      'Telepon': c.phone,
+      'Alamat': c.address,
+      'Total Transaksi': c.totalTransactions,
+      'Total Belanja': c.totalSpent,
+      'Tanggal Bergabung': new Date(c.createdAt).toLocaleString('id-ID'),
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Daftar Pelanggan');
+    XLSX.writeFile(workbook, `pelanggan_${new Date().toISOString().slice(0,10)}.xlsx`);
+  };
   
   const customerColumns = getCustomerColumns({ onEdit: handleOpenForm, onDelete: handleOpenDeleteAlert });
 
@@ -83,6 +101,10 @@ export default function CustomersPage() {
         title="Manajemen Pelanggan"
         description="Tambah, edit, dan kelola semua pelanggan Anda."
       >
+        <Button variant="outline" onClick={handleExportData}>
+          <FileDown className="mr-2 h-4 w-4" />
+          Ekspor
+        </Button>
         <Button onClick={() => handleOpenForm()}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Tambah Pelanggan

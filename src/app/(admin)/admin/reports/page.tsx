@@ -15,8 +15,9 @@ import type { Product, Transaction } from '@/lib/types';
 import { useMemo, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileText, Package, Wrench } from 'lucide-react';
+import { ArrowLeft, FileDown, FileText, Package, Wrench } from 'lucide-react';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import * as XLSX from 'xlsx';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('id-ID', {
@@ -92,6 +93,14 @@ const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
     return [...products].sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [products]);
 
+  if (sortedProducts.length === 0) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30">
+        <p className="text-muted-foreground">Tidak ada riwayat barang masuk.</p>
+      </div>
+    );
+  }
+
   return (
     <ScrollArea className="h-[calc(100vh-20rem)]">
        <div className="rounded-lg border shadow-sm">
@@ -144,6 +153,66 @@ export default function ReportsPage() {
         })
     ).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [state.transactions, state.products]);
+
+  const handleExport = () => {
+    let data;
+    let filename: string;
+    let sheetName: string;
+
+    switch(view) {
+        case 'sparepart':
+            data = sparepartTransactions.flatMap(tx => tx.items.map(item => ({
+                'ID Transaksi': tx.transactionId,
+                'Tanggal': formatDate(tx.createdAt),
+                'Kasir': tx.kasirName,
+                'Pelanggan': tx.customerName || '-',
+                'Nama Produk': item.name,
+                'Jumlah': item.qty,
+                'Harga Satuan': item.price,
+                'Subtotal': item.subtotal
+            })));
+            filename = `laporan_transaksi_sparepart_${new Date().toISOString().slice(0,10)}.xlsx`;
+            sheetName = 'Transaksi Sparepart';
+            break;
+        case 'unit':
+            data = unitTransactions.flatMap(tx => tx.items.map(item => ({
+                'ID Transaksi': tx.transactionId,
+                'Tanggal': formatDate(tx.createdAt),
+                'Kasir': tx.kasirName,
+                'Pelanggan': tx.customerName || '-',
+                'Nama Produk': item.name,
+                'Jumlah': item.qty,
+                'Harga Satuan': item.price,
+                'Subtotal': item.subtotal
+            })));
+            filename = `laporan_transaksi_unit_${new Date().toISOString().slice(0,10)}.xlsx`;
+            sheetName = 'Transaksi Unit';
+            break;
+        case 'incoming':
+            data = state.products
+                .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                .map(p => ({
+                    'Tanggal Masuk': formatDate(p.createdAt),
+                    'Nama Produk': p.name,
+                    'Kategori': p.category,
+                    'Stok Awal': p.stock,
+                    'Harga Beli': p.priceBuy,
+                    'Lokasi': p.shelfLocation
+                }));
+            filename = `laporan_barang_masuk_${new Date().toISOString().slice(0,10)}.xlsx`;
+            sheetName = 'Barang Masuk';
+            break;
+        default:
+            return;
+    }
+
+    if (data && data.length > 0) {
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+      XLSX.writeFile(workbook, filename);
+    }
+  };
 
   const getTitle = () => {
     switch (view) {
@@ -213,6 +282,10 @@ export default function ReportsPage() {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Kembali ke Laporan
         </Button>
+        <Button onClick={handleExport}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Unduh Laporan
+        </Button>
       </PageHeader>
       
       <div className="mt-4">
@@ -223,4 +296,3 @@ export default function ReportsPage() {
     </>
   );
 }
-
