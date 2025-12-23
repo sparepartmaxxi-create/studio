@@ -17,6 +17,7 @@ import { useApp } from '../app-provider';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Format email tidak valid.' }),
@@ -27,6 +28,7 @@ export default function LoginForm() {
   const { state, dispatch } = useApp();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -42,12 +44,13 @@ export default function LoginForm() {
       const user = state.users.find((u) => u.email === values.email);
 
       if (user) {
-        // In a real app, you would also verify the password
         dispatch({ type: 'SET_CURRENT_USER', payload: user });
         toast({
           title: 'Login Berhasil',
           description: `Selamat datang kembali, ${user.name}!`,
         });
+        const path = user.role === 'admin' ? '/admin/dashboard' : '/kasir/dashboard';
+        router.push(path);
       } else {
         toast({
           variant: 'destructive',
