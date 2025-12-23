@@ -185,6 +185,8 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
         qty: item.qty,
         price: item.product.priceSell,
         subtotal: item.product.priceSell * item.qty,
+        nomorRangka: item.product.nomorRangka,
+        nomorMesin: item.product.nomorMesin,
       })),
       subtotal,
       discountType: discountValue > 0 ? discountType : undefined,
@@ -483,7 +485,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                       </ToggleGroupItem>
                     </ToggleGroup>
                 </div>
-                {productCategory === 'unit' && (
+                {productCategory === 'unit' ? (
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label>Status Pembayaran</Label>
@@ -515,8 +517,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                       </div>
                     )}
                   </div>
-                )}
-                {productCategory === 'sparepart' && (
+                ) : (
                   <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)} className="flex gap-4">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="Tunai" id="r-cash" />

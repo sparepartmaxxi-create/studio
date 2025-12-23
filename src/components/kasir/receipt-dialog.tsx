@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { Transaction } from '@/lib/types';
+import type { Transaction, TransactionItem } from '@/lib/types';
 import { useApp } from '../app-provider';
 import { useRef } from 'react';
 import { Download, Printer } from 'lucide-react';
@@ -52,12 +52,14 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
         ["Pelanggan:", transaction.customerName || "-"],
     ];
     
-    const itemsHeader = ["Nama Produk", "Qty", "Harga", "Subtotal"];
+    const itemsHeader = ["Nama Produk", "Qty", "Harga", "Subtotal", "Nomor Rangka", "Nomor Mesin"];
     const itemsData = transaction.items.map(item => [
         item.name,
         item.qty,
         item.price,
-        item.subtotal
+        item.subtotal,
+        item.nomorRangka || '',
+        item.nomorMesin || '',
     ]);
 
     const summaryData = [
@@ -93,6 +95,8 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
       { wch: 10 }, // Column B (Qty)
       { wch: 15 }, // Column C (Harga/Labels)
       { wch: 15 }, // Column D (Subtotal/Values)
+      { wch: 25 }, // Column E (Nomor Rangka)
+      { wch: 25 }, // Column F (Nomor Mesin)
     ];
     ws['!cols'] = colWidths;
 
@@ -136,6 +140,19 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {}).format(amount);
   }
+  
+  const renderItemDetails = (item: TransactionItem) => {
+    if (item.nomorRangka || item.nomorMesin) {
+      return (
+        <div className="text-xs text-gray-500 pl-2">
+          {item.nomorRangka && <p>No. Rangka: {item.nomorRangka}</p>}
+          {item.nomorMesin && <p>No. Mesin: {item.nomorMesin}</p>}
+        </div>
+      );
+    }
+    return null;
+  }
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -191,6 +208,7 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
               {transaction.items.map((item) => (
                 <div key={item.productId} className="text-xs">
                   <p>{item.name}</p>
+                   {renderItemDetails(item)}
                   <div className="flex justify-between">
                     <p>
                       {item.qty.toLocaleString('id-ID')} x{' '}

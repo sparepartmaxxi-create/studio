@@ -46,6 +46,8 @@ export type TransactionItem = {
   qty: number;
   price: number;
   subtotal: number;
+  nomorRangka?: string;
+  nomorMesin?: string;
 };
 
 export type Installment = {
