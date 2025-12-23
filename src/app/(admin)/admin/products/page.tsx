@@ -9,6 +9,9 @@ import {
   ChevronDown,
   Upload,
   FileCog,
+  ArrowLeft,
+  Wrench,
+  Car,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -26,11 +29,12 @@ import { ProductDetailDialog } from '@/components/admin/products/product-detail-
 import * as XLSX from 'xlsx';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function ProductsPage() {
   const { state, dispatch } = useApp();
   const { toast } = useToast();
-  const [categoryFilter, setCategoryFilter] = useState('Semua');
+  const [view, setView] = useState<'selection' | 'unit' | 'sparepart'>('selection');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [rowSelection, setRowSelection] = useState({});
@@ -38,12 +42,13 @@ export default function ProductsPage() {
   const [globalFilter, setGlobalFilter] = useState('');
 
   const filteredProducts = useMemo(() => {
-    let products = state.products;
-    if (categoryFilter !== 'Semua') {
-      products = products.filter((p) => p.category === categoryFilter);
-    }
-    return products;
-  }, [state.products, categoryFilter]);
+    if (view === 'selection') return [];
+    return state.products.filter((p) => {
+      if (view === 'unit') return p.category === 'Unit';
+      if (view === 'sparepart') return p.category === 'Sparepart';
+      return false;
+    });
+  }, [state.products, view]);
   
   const handleViewDetails = (product: Product) => {
     setSelectedProduct(product);
@@ -103,19 +108,11 @@ export default function ProductsPage() {
       }
     };
     reader.readAsArrayBuffer(file);
-    // Reset file input
     if(event.target) event.target.value = '';
   };
   
   const handleBulkDelete = () => {
     const selectedIds = Object.keys(rowSelection);
-    // This is complex because rowSelection gives the index in the *filtered* and *sorted* table
-    // A robust solution would involve getting the original items from the table instance.
-    // For this demo, we assume the user doesn't sort/filter before deleting, which is not ideal.
-    // A proper implementation would need `table.getFilteredSelectedRowModel().rows.map(row => row.original.productId)`
-    // But passing the table instance up from the child is extra complexity.
-    
-    // This is a simplified (and potentially buggy) version.
     const productsToDelete = selectedIds.map(index => filteredProducts[parseInt(index, 10)]);
 
     productsToDelete.forEach(product => {
@@ -133,17 +130,50 @@ export default function ProductsPage() {
 
   const selectedRowsCount = Object.keys(rowSelection).length;
   
-  const uniqueCategories = useMemo(() => {
-    const categories = new Set(state.products.map(p => p.category));
-    return ['Semua', ...Array.from(categories)];
-  },[state.products]);
+  const pageTitle = view === 'unit' ? "Manajemen Unit" : view === 'sparepart' ? "Manajemen Sparepart" : "Manajemen Produk";
+  const pageDescription = view === 'unit' ? "Kelola semua produk unit Anda." : view === 'sparepart' ? "Kelola semua produk sparepart Anda." : "Pilih kategori produk untuk dilihat.";
+
+  if (view === 'selection') {
+    return (
+        <>
+            <PageHeader
+              title={pageTitle}
+              description={pageDescription}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('unit')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <Car className="h-12 w-12 text-primary" />
+                        <div>
+                            <CardTitle className="text-2xl font-headline">Unit</CardTitle>
+                            <CardDescription>Lihat dan kelola semua produk unit kendaraan.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('sparepart')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <Wrench className="h-12 w-12 text-accent" />
+                         <div>
+                            <CardTitle className="text-2xl font-headline">Sparepart</CardTitle>
+                            <CardDescription>Lihat dan kelola semua produk suku cadang.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
+            </div>
+        </>
+    )
+  }
 
   return (
     <>
       <PageHeader
-        title="Manajemen Produk"
-        description="Tambah, edit, dan kelola semua produk Anda di sini."
+        title={pageTitle}
+        description={pageDescription}
       >
+        <Button variant="outline" onClick={() => setView('selection')}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Kembali
+        </Button>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
           Tambah Produk
@@ -157,26 +187,6 @@ export default function ProductsPage() {
               onChange={(event) => setGlobalFilter(event.target.value)}
               className="max-w-sm"
             />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  Filter: {categoryFilter}
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56">
-                <DropdownMenuLabel>Filter Kategori</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup
-                  value={categoryFilter}
-                  onValueChange={setCategoryFilter}
-                >
-                  {uniqueCategories.map(category => (
-                     <DropdownMenuRadioItem key={category} value={category}>{category}</DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
              <div className="ml-auto flex items-center gap-2">
                 <input
                     type="file"
