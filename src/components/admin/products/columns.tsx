@@ -42,7 +42,18 @@ export const productColumns = (onViewDetails: (product: Product) => void): Colum
   },
   {
     accessorKey: 'name',
-    header: 'Nama Produk',
+    header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="p-0 hover:bg-transparent"
+          >
+            Nama Produk
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
     cell: ({ row }) => {
       const product = row.original;
       return (

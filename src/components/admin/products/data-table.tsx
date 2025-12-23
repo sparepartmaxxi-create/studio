@@ -12,6 +12,10 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type VisibilityState,
+  getGlobalFacetedRowModel,
+  getGlobalFacetedUniqueValues,
+  getGlobalFacetedMinMaxValues,
 } from '@tanstack/react-table';
 
 import {
@@ -31,6 +35,8 @@ interface DataTableProps<TData extends Product, TValue> {
   data: TData[];
   rowSelection: RowSelectionState;
   setRowSelection: React.Dispatch<React.SetStateAction<RowSelectionState>>;
+  globalFilter: string;
+  setGlobalFilter: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export function ProductDataTable<TData extends Product, TValue>({
@@ -38,11 +44,11 @@ export function ProductDataTable<TData extends Product, TValue>({
   data,
   rowSelection,
   setRowSelection,
+  globalFilter,
+  setGlobalFilter,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] =
-    React.useState<ColumnFiltersState>([]);
-
+  
   const table = useReactTable({
     data,
     columns,
@@ -50,28 +56,21 @@ export function ProductDataTable<TData extends Product, TValue>({
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
-    onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(),
     onRowSelectionChange: setRowSelection,
+    onGlobalFilterChange: setGlobalFilter,
+    getGlobalFacetedRowModel: getGlobalFacetedRowModel(),
+    getGlobalFacetedUniqueValues: getGlobalFacetedUniqueValues(),
+    getGlobalFacetedMinMaxValues: getGlobalFacetedMinMaxValues(),
+    getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
-      columnFilters,
       rowSelection,
+      globalFilter,
     },
   });
 
   return (
     <div>
-      <div className="flex items-center p-4">
-        <Input
-          placeholder="Cari produk..."
-          value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('name')?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm"
-        />
-      </div>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
