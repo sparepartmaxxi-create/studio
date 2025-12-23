@@ -80,7 +80,7 @@ export default function HistoryPage() {
                             <span className="text-muted-foreground">Subtotal</span>
                             <span>{formatCurrency(trx.subtotal)}</span>
                         </div>
-                        <div className="flex justify-between text-sm text-green-500">
+                        <div className="flex justify-between text-sm text-destructive">
                             <span >Diskon</span>
                             <span>-{formatCurrency(trx.discountAmount)}</span>
                         </div>

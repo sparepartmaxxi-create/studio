@@ -17,6 +17,7 @@ import {
   Trash2,
   Percent,
   User,
+  Eye,
 } from 'lucide-react';
 import { useApp } from '../app-provider';
 import type { Product, CartItem } from '@/lib/types';
@@ -35,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ProductDetailDialog } from '@/components/admin/products/product-detail-dialog';
 
 interface PosSystemProps {
   productCategory?: 'unit' | 'sparepart';
@@ -50,6 +52,8 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const [discountType, setDiscountType] = useState<'percentage' | 'amount'>('amount');
   const [discountValue, setDiscountValue] = useState(0);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | undefined>(undefined);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
@@ -65,7 +69,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     return products.filter(
       (product) =>
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.barcode.includes(searchTerm)
+        product.barcode?.includes(searchTerm)
     );
   }, [state.products, searchTerm, productCategory]);
 
@@ -123,7 +127,6 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       }
     }
     
-    // Ensure discount doesn't exceed subtotal
     currentDiscountAmount = Math.min(currentSubtotal, currentDiscountAmount);
 
     const currentTotal = currentSubtotal - currentDiscountAmount;
@@ -176,7 +179,17 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     clearCart();
   };
 
+  const handleViewDetails = (product: Product) => {
+    setSelectedProduct(product);
+    setIsDetailOpen(true);
+  };
+  
+  const productTransactions = state.transactions.filter(
+    (tx) => tx.items.some((item) => item.productId === selectedProduct?.productId)
+  );
+
   return (
+    <>
     <div className="grid flex-1 items-start gap-4 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
       <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
         <Card>
@@ -197,40 +210,43 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                 {filteredProducts.map((product) => (
                   <Card
                     key={product.productId}
-                    className="overflow-hidden transition-all hover:shadow-md"
+                    className="overflow-hidden transition-all hover:shadow-md group"
                   >
-                    <button
-                      onClick={() => addToCart(product)}
-                      className="block w-full text-left"
-                      disabled={product.stock === 0}
-                    >
-                      <div className="relative">
-                        <Image
-                          src={product.imageUrl}
-                          alt={product.name}
-                          width={200}
-                          height={200}
-                          className="aspect-square w-full object-cover"
-                        />
-                        {product.stock === 0 && (
-                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <p className="text-white font-bold">Stok Habis</p>
-                            </div>
-                        )}
-                      </div>
-                      <div className="p-2">
-                        <h3 className="truncate text-sm font-medium">
-                          {product.name}
-                        </h3>
-                        <p className="text-sm font-bold text-primary">
-                          {new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                            minimumFractionDigits: 0,
-                          }).format(product.priceSell)}
-                        </p>
-                      </div>
-                    </button>
+                    <div className="relative">
+                      <Image
+                        src={product.imageUrl}
+                        alt={product.name}
+                        width={200}
+                        height={200}
+                        className="aspect-square w-full object-cover"
+                      />
+                      {product.stock === 0 ? (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                              <p className="text-white font-bold">Stok Habis</p>
+                          </div>
+                      ) : (
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                            <Button size="icon" variant="secondary" onClick={() => handleViewDetails(product)}>
+                                <Eye className="h-5 w-5"/>
+                            </Button>
+                            <Button size="icon" onClick={() => addToCart(product)}>
+                                <PlusCircle className="h-5 w-5"/>
+                            </Button>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-2">
+                      <h3 className="truncate text-sm font-medium">
+                        {product.name}
+                      </h3>
+                      <p className="text-sm font-bold text-primary">
+                        {new Intl.NumberFormat('id-ID', {
+                          style: 'currency',
+                          currency: 'IDR',
+                          minimumFractionDigits: 0,
+                        }).format(product.priceSell)}
+                      </p>
+                    </div>
                   </Card>
                 ))}
               </div>
@@ -367,7 +383,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                         </span>
                     </div>
                     {discountAmount > 0 && (
-                        <div className="flex justify-between text-green-500">
+                        <div className="flex justify-between text-destructive">
                             <span>Diskon</span>
                             <span>
                                 - {new Intl.NumberFormat('id-ID', {
@@ -410,5 +426,14 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
         />
       }
     </div>
+     {selectedProduct && (
+        <ProductDetailDialog
+          product={selectedProduct}
+          transactions={productTransactions}
+          isOpen={isDetailOpen}
+          onOpenChange={setIsDetailOpen}
+        />
+      )}
+    </>
   );
 }
