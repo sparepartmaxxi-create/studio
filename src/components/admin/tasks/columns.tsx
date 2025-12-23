@@ -71,7 +71,7 @@ export const getTaskColumns = ({ users, onStatusChange, onDelete }: TaskColumnsP
               ? 'default'
               : status === 'Dikerjakan'
               ? 'accent'
-              : 'destructive'
+              : 'secondary'
           }
         >
           {status}

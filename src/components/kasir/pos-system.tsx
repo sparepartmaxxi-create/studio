@@ -367,7 +367,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                         </span>
                     </div>
                     {discountAmount > 0 && (
-                        <div className="flex justify-between text-destructive">
+                        <div className="flex justify-between text-green-500">
                             <span>Diskon</span>
                             <span>
                                 - {new Intl.NumberFormat('id-ID', {
