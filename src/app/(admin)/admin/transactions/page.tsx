@@ -88,7 +88,59 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
     handleCloseModal();
   };
 
-  const handleExport = () => {
+  const handleExportSingle = (tx: Transaction) => {
+    const customer = customers.find(c => c.customerId === tx.customerId);
+    const totalPaid = (tx.dpAmount || 0) + tx.installments.reduce((sum, inst) => sum + inst.amount, 0);
+    const remainingDebt = tx.total - totalPaid;
+
+    const wb = XLSX.utils.book_new();
+
+    const invoiceHeader = [
+        ["FAKTUR KREDIT"],
+        ["maxxi pemalang"],
+        ["Jl. Jend. Sudirman Timur No.123"],
+        [],
+        ["No Transaksi:", tx.transactionId],
+        ["Tanggal:", formatDate(tx.createdAt)],
+        ["Kasir:", tx.kasirName],
+        ["Pelanggan:", `${tx.customerName} (${customer?.address || '-'})`],
+    ];
+    
+    const itemsHeader = ["Nama Produk", "Qty", "Harga", "Subtotal", "Nomor Rangka", "Nomor Mesin"];
+    const itemsData = tx.items.map(item => [
+        item.name, item.qty, item.price, item.subtotal, item.nomorRangka || '', item.nomorMesin || '',
+    ]);
+
+    const summaryData = [
+        [],
+        ["", "", "Subtotal", tx.subtotal],
+        ...(tx.discountAmount ? [["", "", "Diskon", -tx.discountAmount]] : []),
+        ["", "", "Total Transaksi", tx.total],
+        [],
+        ["", "", "Uang Muka (DP)", -(tx.dpAmount || 0)],
+        ["", "", "Total Angsuran", -tx.installments.reduce((sum, i) => sum + i.amount, 0)],
+        ["", "", "Sisa Pokok", remainingDebt],
+    ];
+
+    const installmentsHeader = ["Riwayat Angsuran"];
+    const installmentsCols = ["Tanggal Bayar", "Jumlah", "Catatan"];
+    const installmentsData = tx.installments.map(i => [formatDate(i.date), i.amount, i.notes || '-']);
+
+    const invoiceData = [
+        ...invoiceHeader,
+        [], ...itemsData, ...summaryData,
+        [], installmentsHeader, installmentsCols, ...installmentsData,
+    ];
+    
+    const ws = XLSX.utils.aoa_to_sheet(invoiceData);
+    
+    ws['!cols'] = [ { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 25 }, { wch: 25 }];
+    
+    XLSX.utils.book_append_sheet(wb, ws, "Faktur Kredit");
+    XLSX.writeFile(wb, `faktur_kredit_${tx.transactionId}.xlsx`);
+  }
+
+  const handleExportAll = () => {
     const dataToExport = transactions.map(tx => {
        const customer = customers.find(c => c.customerId === tx.customerId);
        const totalPaid = (tx.dpAmount || 0) + tx.installments.reduce((sum, inst) => sum + inst.amount, 0);
@@ -110,7 +162,7 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Transaksi Kredit');
-    XLSX.writeFile(workbook, `transaksi_kredit_${new Date().toISOString().slice(0,10)}.xlsx`);
+    XLSX.writeFile(workbook, `transaksi_kredit_semua_${new Date().toISOString().slice(0,10)}.xlsx`);
   };
 
   if (transactions.length === 0) {
@@ -124,9 +176,9 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
   return (
     <>
       <div className="flex justify-end">
-        <Button onClick={handleExport} variant="outline">
+        <Button onClick={handleExportAll} variant="outline">
           <FileDown className="mr-2 h-4 w-4" />
-          Ekspor Data
+          Ekspor Semua
         </Button>
       </div>
       <ScrollArea className="h-[calc(100vh-20rem)] mt-4 pr-4">
@@ -211,12 +263,18 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
                                 ) : (
                                     <p className="text-sm text-muted-foreground text-center p-4">Belum ada riwayat angsuran.</p>
                                 )}
+                                <div className='flex gap-2 w-full'>
                                 {!isPaidOff && (
-                                    <Button size="sm" className="mt-4 w-full" onClick={() => handleOpenModal(tx)}>
+                                    <Button size="sm" className="mt-4 flex-1" onClick={() => handleOpenModal(tx)}>
                                         <PlusCircle className="mr-2 h-4 w-4" />
-                                        Tambah Pembayaran Angsuran
+                                        Tambah Angsuran
                                     </Button>
                                 )}
+                                 <Button size="sm" variant="outline" className="mt-4 flex-1" onClick={() => handleExportSingle(tx)}>
+                                    <FileDown className="mr-2 h-4 w-4" />
+                                    Unduh Faktur
+                                </Button>
+                                </div>
                             </div>
                           </div>
                         </div>
