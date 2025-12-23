@@ -1,0 +1,47 @@
+export type User = {
+  uid: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'kasir';
+  createdAt: string;
+};
+
+export type Product = {
+  productId: string;
+  name: string;
+  barcode: string;
+  category: string;
+  priceBuy: number;
+  priceSell: number;
+  stock: number;
+  imageUrl: string;
+  createdAt: string;
+};
+
+export type Category = {
+  categoryId: string;
+  name: string;
+};
+
+export type TransactionItem = {
+  productId: string;
+  name: string;
+  qty: number;
+  price: number;
+  subtotal: number;
+};
+
+export type Transaction = {
+  transactionId: string;
+  kasirId: string;
+  kasirName:string;
+  items: TransactionItem[];
+  total: number;
+  paymentMethod: 'Tunai' | 'QRIS';
+  createdAt: string;
+};
+
+export type CartItem = {
+  product: Product;
+  qty: number;
+};
