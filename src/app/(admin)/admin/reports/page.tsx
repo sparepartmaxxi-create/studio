@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import PageHeader from '@/components/admin/page-header';
@@ -16,7 +15,7 @@ import type { Customer, Product, Transaction } from '@/lib/types';
 import { useMemo, useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, FileText, Package, Wrench } from 'lucide-react';
+import { ArrowLeft, FileDown, FileText, Package, Wrench, Banknote } from 'lucide-react';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import * as XLSX from 'xlsx';
 import { Badge } from '@/components/ui/badge';
@@ -278,10 +277,74 @@ const IncomingGoodsTable = ({ products }: { products: Product[] }) => {
   );
 };
 
+const CreditInstallmentReport = ({ transactions }: { transactions: Transaction[] }) => {
+    const creditTransactions = useMemo(() => {
+        return transactions.filter(tx => tx.transactionStatus === 'Kredit');
+    }, [transactions]);
+
+    const monthlyReport = useMemo(() => {
+        const report: { [month: string]: { count: number, totalLoan: number } } = {};
+        
+        creditTransactions.forEach(tx => {
+            const month = new Date(tx.createdAt).toLocaleString('id-ID', { year: 'numeric', month: 'long' });
+            if (!report[month]) {
+                report[month] = { count: 0, totalLoan: 0 };
+            }
+            report[month].count += 1;
+            report[month].totalLoan += tx.total;
+        });
+
+        return Object.entries(report).map(([month, data]) => ({
+            month,
+            ...data,
+            // This is a simulation, as we don't track actual payments
+            simulatedRevenue: data.totalLoan * 0.3 
+        })).sort((a,b) => new Date(b.month).getTime() - new Date(a.month).getTime());
+    }, [creditTransactions]);
+
+    if (monthlyReport.length === 0) {
+        return (
+          <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30">
+            <p className="text-muted-foreground">Tidak ada transaksi kredit yang ditemukan.</p>
+          </div>
+        );
+    }
+    
+    return (
+        <ScrollArea className="h-[calc(100vh-20rem)]">
+            <div className="rounded-lg border shadow-sm">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Bulan</TableHead>
+                            <TableHead className="text-center">Jumlah Transaksi</TableHead>
+                            <TableHead className="text-right">Total Pokok Pinjaman</TableHead>
+                            <TableHead className="text-right">Estimasi Uang Masuk</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {monthlyReport.map((row) => (
+                            <TableRow key={row.month}>
+                                <TableCell className="font-medium">{row.month}</TableCell>
+                                <TableCell className="text-center">{row.count}</TableCell>
+                                <TableCell className="text-right">{formatCurrency(row.totalLoan)}</TableCell>
+                                <TableCell className="text-right">
+                                    {formatCurrency(row.simulatedRevenue)}
+                                    <p className="text-xs text-muted-foreground">Simulasi</p>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </ScrollArea>
+    )
+}
+
 
 export default function ReportsPage() {
   const { state } = useApp();
-  const [view, setView] = useState<'selection' | 'sparepart' | 'unit' | 'incoming'>('selection');
+  const [view, setView] = useState<'selection' | 'sparepart' | 'unit' | 'incoming' | 'credit'>('selection');
 
   const sparepartTransactions = useMemo(() => {
     return state.transactions.filter(tx => 
@@ -348,6 +411,26 @@ export default function ReportsPage() {
             filename = `laporan_barang_masuk_${new Date().toISOString().slice(0,10)}.xlsx`;
             sheetName = 'Barang Masuk';
             break;
+        case 'credit':
+            const creditTxs = state.transactions.filter(tx => tx.transactionStatus === 'Kredit');
+            const monthlyReport = creditTxs.reduce((acc, tx) => {
+                const month = new Date(tx.createdAt).toLocaleString('id-ID', { year: 'numeric', month: 'long' });
+                if (!acc[month]) {
+                    acc[month] = { count: 0, totalLoan: 0 };
+                }
+                acc[month].count += 1;
+                acc[month].totalLoan += tx.total;
+                return acc;
+            }, {} as { [month: string]: { count: number, totalLoan: number } });
+
+            data = Object.entries(monthlyReport).map(([month, d]) => ({
+                'Bulan': month,
+                'Jumlah Transaksi Kredit': d.count,
+                'Total Pokok Pinjaman': d.totalLoan
+            }));
+            filename = `laporan_angsuran_kredit_${new Date().toISOString().slice(0,10)}.xlsx`;
+            sheetName = 'Laporan Angsuran Kredit';
+            break;
         default:
             return;
     }
@@ -365,6 +448,7 @@ export default function ReportsPage() {
         case 'sparepart': return 'Laporan Transaksi Sparepart';
         case 'unit': return 'Laporan Transaksi Unit';
         case 'incoming': return 'Laporan Barang Masuk';
+        case 'credit': return 'Laporan Angsuran Kredit';
         default: return 'Laporan';
     }
   }
@@ -374,6 +458,7 @@ export default function ReportsPage() {
         case 'sparepart': return 'Analisis dan tinjau data transaksi sparepart.';
         case 'unit': return 'Analisis dan tinjau data transaksi unit.';
         case 'incoming': return 'Tinjau riwayat semua barang yang masuk ke inventaris.';
+        case 'credit': return 'Analisis transaksi penjualan unit secara kredit.';
         default: return 'Pilih jenis laporan untuk dianalisis dan ditinjau.';
     }
   }
@@ -413,6 +498,15 @@ export default function ReportsPage() {
                         </div>
                     </CardHeader>
                 </Card>
+                 <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setView('credit')}>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <Banknote className="h-12 w-12 text-destructive" />
+                         <div>
+                            <CardTitle className="text-2xl font-headline">Angsuran Kredit</CardTitle>
+                            <CardDescription>Lihat laporan penjualan unit secara kredit.</CardDescription>
+                        </div>
+                    </CardHeader>
+                </Card>
             </div>
         </>
     )
@@ -438,6 +532,7 @@ export default function ReportsPage() {
         {view === 'sparepart' && <SparepartTransactionAccordion transactions={sparepartTransactions} customers={state.customers} />}
         {view === 'unit' && <UnitTransactionAccordion transactions={unitTransactions} customers={state.customers} />}
         {view === 'incoming' && <IncomingGoodsTable products={state.products} />}
+        {view === 'credit' && <CreditInstallmentReport transactions={unitTransactions} />}
       </div>
     </>
   );
