@@ -12,6 +12,7 @@ export type Customer = {
   name: string;
   email: string;
   phone: string;
+  address: string;
   createdAt: string;
   totalTransactions: number;
   totalSpent: number;

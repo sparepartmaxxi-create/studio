@@ -1,7 +1,7 @@
 'use client';
 
 import { type ColumnDef } from '@tanstack/react-table';
-import { MoreHorizontal, ArrowUpDown } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -63,54 +63,12 @@ export const getCustomerColumns = ({ onEdit, onDelete }: CustomerColumnsProps): 
     },
   },
   {
-    accessorKey: 'phone',
-    header: 'Telepon',
+    accessorKey: 'address',
+    header: 'Alamat',
   },
   {
-    accessorKey: 'totalSpent',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="p-0 hover:bg-transparent"
-        >
-          Total Belanja
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('totalSpent'));
-      const formatted = new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-      }).format(amount);
-
-      return <div className="font-medium">{formatted}</div>;
-    },
-  },
-    {
-    accessorKey: 'totalTransactions',
-    header: ({ column }) => {
-        return (
-            <div className="text-center">
-            <Button
-                variant="ghost"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-                className="p-0 hover:bg-transparent"
-            >
-                Total Transaksi
-                <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-            </div>
-        );
-    },
-    cell: ({ row }) => {
-      const total = row.getValue('totalTransactions') as number;
-      return <div className="text-center font-medium">{total}</div>;
-    },
+    accessorKey: 'phone',
+    header: 'Nomor HP',
   },
   {
     id: 'actions',

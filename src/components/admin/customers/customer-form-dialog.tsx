@@ -22,11 +22,13 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { Customer } from '@/lib/types';
 import { useEffect } from 'react';
+import { Textarea } from '@/components/ui/textarea';
 
 const customerFormSchema = z.object({
   name: z.string().min(2, 'Nama minimal 2 karakter.'),
   email: z.string().email('Format email tidak valid.'),
   phone: z.string().min(10, 'Nomor telepon minimal 10 digit.'),
+  address: z.string().min(10, 'Alamat minimal 10 karakter.'),
 });
 
 type CustomerFormValues = z.infer<typeof customerFormSchema>;
@@ -50,6 +52,7 @@ export function CustomerFormDialog({
       name: '',
       email: '',
       phone: '',
+      address: '',
     },
   });
 
@@ -59,12 +62,14 @@ export function CustomerFormDialog({
         name: customer.name,
         email: customer.email,
         phone: customer.phone,
+        address: customer.address,
       });
     } else if (isOpen) {
       form.reset({
         name: '',
         email: '',
         phone: '',
+        address: '',
       });
     }
   }, [isOpen, customer, form]);
@@ -126,6 +131,23 @@ export function CustomerFormDialog({
                   <FormLabel>Nomor Telepon</FormLabel>
                   <FormControl>
                     <Input placeholder="cth. 081234567890" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Alamat</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="cth. Jl. Jend. Sudirman No. 1, Jakarta"
+                      className="resize-none"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
