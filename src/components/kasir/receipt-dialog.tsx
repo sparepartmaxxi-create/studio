@@ -13,7 +13,6 @@ import Logo from '../logo';
 import { Separator } from '../ui/separator';
 import { useApp } from '../app-provider';
 import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import { Printer } from 'lucide-react';
 
 interface ReceiptDialogProps {
@@ -26,97 +25,121 @@ export function ReceiptDialog({ transaction, isOpen, onOpenChange }: ReceiptDial
   const { state } = useApp();
   const receiptRef = useRef<HTMLDivElement>(null);
 
-  const handlePrint = useReactToPrint({
-    content: () => receiptRef.current,
-  });
+  const handlePrint = () => {
+    const printContent = receiptRef.current;
+    if (printContent) {
+      const originalContents = document.body.innerHTML;
+      const printContents = printContent.innerHTML;
+      document.body.innerHTML = printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
+      window.location.reload(); // To restore the original state
+    }
+  };
+  
+  // A "Print" button that doesn't rely on react-to-print
+  const PrintButton = () => (
+    <Button type="button" onClick={handlePrint}>
+      <Printer className="mr-2 h-4 w-4" />
+      Cetak Struk
+    </Button>
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <div ref={receiptRef} className="p-4 print:p-0">
-          <DialogHeader className="text-center print:text-left">
-            <div className="flex justify-center print:justify-start">
-              <Logo className="h-8 w-auto" />
+          {/* This is the printable area */}
+          <div className="printable-receipt">
+            <style type="text/css" media="print">
+            {`
+              @page { size: 80mm auto; margin: 0; }
+              body { margin: 10px; font-family: monospace; font-size: 10pt; }
+              .print-only { display: block; }
+              .no-print { display: none; }
+              h1, h2, h3, p { margin: 0; }
+              .text-center { text-align: center; }
+              .flex { display: flex; }
+              .justify-between { justify-content: space-between; }
+              .font-bold { font-weight: bold; }
+              .my-4 { margin-top: 1rem; margin-bottom: 1rem; border-bottom: 1px dashed #000; }
+              .space-y-2 > * + * { margin-top: 0.5rem; }
+            `}
+            </style>
+            <div className="text-center">
+                <h2 className="text-lg font-bold">maxxi pemalang</h2>
+                <p className="text-xs">Jl. Jend. Sudirman Timur No.123</p>
+                <p className="text-xs">Pemalang, Jawa Tengah</p>
             </div>
+            <div className="my-4"></div>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span>No:</span>
+                <span>{transaction.transactionId}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Kasir:</span>
+                <span>{state.currentUser?.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Tgl:</span>
+                <span>
+                  {new Date(transaction.createdAt).toLocaleString('id-ID')}
+                </span>
+              </div>
+            </div>
+            <div className="my-4"></div>
+            <div className="space-y-2">
+              {transaction.items.map((item) => (
+                <div key={item.productId} className="text-xs">
+                  <p>{item.name}</p>
+                  <div className="flex justify-between">
+                    <p>
+                      {item.qty} x{' '}
+                      {new Intl.NumberFormat('id-ID', {}).format(item.price)}
+                    </p>
+                    <p>
+                      {new Intl.NumberFormat('id-ID', {}).format(item.subtotal)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="my-4"></div>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between font-bold">
+                <span>Total:</span>
+                <span>
+                  Rp {new Intl.NumberFormat('id-ID', {}).format(transaction.total)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Bayar:</span>
+                <span>{transaction.paymentMethod}</span>
+              </div>
+            </div>
+            <div className="my-4"></div>
+            <p className="text-center text-xs">
+              Terima kasih!
+            </p>
+          </div>
+        </div>
+        
+        {/* The Dialog Header and Footer are part of the non-printable UI */}
+        <DialogHeader className="text-center print:hidden -mt-6">
             <DialogTitle className="font-headline text-lg print:text-base">
               Struk Belanja
             </DialogTitle>
             <DialogDescription className="print:hidden">
                 Transaksi berhasil.
             </DialogDescription>
-          </DialogHeader>
-          <Separator className="my-4" />
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span>No. Transaksi:</span>
-              <span>{transaction.transactionId}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Kasir:</span>
-              <span>{state.currentUser?.name}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tanggal:</span>
-              <span>
-                {new Date(transaction.createdAt).toLocaleString('id-ID')}
-              </span>
-            </div>
-          </div>
-          <Separator className="my-4" />
-          <div className="space-y-2">
-            {transaction.items.map((item) => (
-              <div key={item.productId} className="flex text-sm">
-                <div className="flex-1">
-                  <p>{item.name}</p>
-                  <p className="text-muted-foreground">
-                    {item.qty} x{' '}
-                    {new Intl.NumberFormat('id-ID', {
-                      style: 'currency',
-                      currency: 'IDR',
-                      minimumFractionDigits: 0,
-                    }).format(item.price)}
-                  </p>
-                </div>
-                <p>
-                  {new Intl.NumberFormat('id-ID', {
-                    style: 'currency',
-                    currency: 'IDR',
-                    minimumFractionDigits: 0,
-                  }).format(item.subtotal)}
-                </p>
-              </div>
-            ))}
-          </div>
-          <Separator className="my-4" />
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between font-bold">
-              <span>Total:</span>
-              <span>
-                {new Intl.NumberFormat('id-ID', {
-                  style: 'currency',
-                  currency: 'IDR',
-                  minimumFractionDigits: 0,
-                }).format(transaction.total)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span>Metode Bayar:</span>
-              <span>{transaction.paymentMethod}</span>
-            </div>
-          </div>
-          <Separator className="my-4" />
-          <p className="text-center text-xs text-muted-foreground">
-            Terima kasih telah berbelanja!
-          </p>
-        </div>
+        </DialogHeader>
+
         <DialogFooter className="print:hidden">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Tutup
           </Button>
-          <Button type="button" onClick={handlePrint}>
-            <Printer className="mr-2 h-4 w-4" />
-            Cetak Struk
-          </Button>
+          <PrintButton />
         </DialogFooter>
       </DialogContent>
     </Dialog>
