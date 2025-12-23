@@ -46,8 +46,12 @@ export default function AdminSidebar() {
           <Link href="/admin/dashboard" className="flex items-center gap-2 font-semibold">
             <Logo className="h-8 w-auto text-primary" />
           </Link>
-          <Button variant="outline" size="icon" className="ml-auto h-8 w-8">
+          <Button variant="outline" size="icon" className="ml-auto h-8 w-8 relative">
             <Bell className="h-4 w-4" />
+            <span className="absolute top-0 right-0 inline-flex h-3 w-3 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
             <span className="sr-only">Toggle notifications</span>
           </Button>
         </div>
