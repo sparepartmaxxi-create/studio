@@ -1,4 +1,4 @@
-import type { User, Product, Category, Transaction, Customer } from './types';
+import type { User, Product, Category, Transaction, Customer, Task } from './types';
 
 export const users: User[] = [
   {
@@ -282,4 +282,33 @@ export const transactions: Transaction[] = [
     paymentMethod: 'QRIS',
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
   }
+];
+
+export const tasks: Task[] = [
+  {
+    taskId: 'task001',
+    title: 'Stok Opname Gudang',
+    description: 'Lakukan perhitungan stok fisik untuk semua item di gudang bagian A.',
+    assignedTo: 'kasir001', // Budi Kasir
+    status: 'Selesai',
+    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    dueDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    taskId: 'task002',
+    title: 'Bersihkan Area Kasir',
+    description: 'Pastikan area kasir bersih dan rapi sebelum shift berakhir.',
+    assignedTo: 'kasir002', // Siti Kasir
+    status: 'Dikerjakan',
+    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    taskId: 'task003',
+    title: 'Cek Tanggal Kadaluarsa Produk',
+    description: 'Periksa tanggal kadaluarsa untuk semua produk di kategori Makanan Ringan.',
+    assignedTo: 'kasir001', // Budi Kasir
+    status: 'Tertunda',
+    createdAt: new Date().toISOString(),
+    dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
 ];

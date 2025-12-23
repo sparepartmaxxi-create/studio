@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   ShoppingCart,
+  ClipboardCheck,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -33,8 +34,12 @@ const navItems = [
   { href: '/admin/products', icon: Package, label: 'Produk' },
   { href: '/admin/customers', icon: UsersRound, label: 'Pelanggan' },
   { href: '/admin/reports', icon: BarChart3, label: 'Laporan' },
-  { href: '/admin/users', icon: Users, label: 'Pengguna' },
+  { href: '/admin/tasks', icon: ClipboardCheck, label: 'Tugas' },
 ];
+
+const bottomNavItems = [
+  { href: '/admin/users', icon: Users, label: 'Pengguna' },
+]
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -57,7 +62,7 @@ export default function AdminSidebar() {
             <span className="sr-only">Toggle notifications</span>
           </Button>
         </div>
-        <div className="flex-1">
+        <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
             {navItems.map((item) => (
               <Link
@@ -74,7 +79,22 @@ export default function AdminSidebar() {
             ))}
           </nav>
         </div>
-        <div className="mt-auto p-4">
+        <div className="mt-auto border-t p-4">
+            <nav className="grid items-start px-2 text-sm font-medium lg:px-4 mb-4">
+                {bottomNavItems.map((item) => (
+                <Link
+                    key={item.label}
+                    href={item.href}
+                    className={cn(
+                    'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                    pathname.startsWith(item.href) && 'bg-muted text-primary'
+                    )}
+                >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                </Link>
+                ))}
+            </nav>
             <Card>
                 <CardHeader className="p-2 pt-0 md:p-4 flex flex-row items-center gap-4">
                     <Avatar className="h-10 w-10 border">

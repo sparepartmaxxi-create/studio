@@ -10,6 +10,7 @@ import {
   LogOut,
   UsersRound,
   ShoppingCart,
+  ClipboardCheck,
 } from 'lucide-react';
 import {
   Breadcrumb,
@@ -40,8 +41,12 @@ const navItems = [
   { href: '/admin/products', icon: Package, label: 'Produk' },
   { href: '/admin/customers', icon: UsersRound, label: 'Pelanggan' },
   { href: '/admin/reports', icon: BarChart3, label: 'Laporan' },
-  { href: '/admin/users', icon: Users, label: 'Pengguna' },
+  { href: '/admin/tasks', icon: ClipboardCheck, label: 'Tugas' },
 ];
+
+const bottomNavItems = [
+    { href: '/admin/users', icon: Users, label: 'Pengguna' },
+]
 
 export default function AdminHeader() {
   const pathname = usePathname();
@@ -75,6 +80,19 @@ export default function AdminHeader() {
                 {item.label}
               </Link>
             ))}
+             <div className="mt-auto">
+                <div className="border-t -mx-2.5 my-6"></div>
+                {bottomNavItems.map((item) => (
+                    <Link
+                        key={item.label}
+                        href={item.href}
+                        className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                    >
+                        <item.icon className="h-5 w-5" />
+                        {item.label}
+                    </Link>
+                ))}
+             </div>
           </nav>
         </SheetContent>
       </Sheet>
@@ -86,9 +104,12 @@ export default function AdminHeader() {
             </BreadcrumbLink>
           </BreadcrumbItem>
           {breadcrumbItems.map((segment, index) => (
-            <BreadcrumbSeparator key={index}>
-              /
-            </BreadcrumbSeparator>
+            <>
+                <BreadcrumbSeparator key={index} />
+                <BreadcrumbItem>
+                    <BreadcrumbPage className="capitalize">{segment}</BreadcrumbPage>
+                </BreadcrumbItem>
+            </>
           ))}
         </BreadcrumbList>
       </Breadcrumb>

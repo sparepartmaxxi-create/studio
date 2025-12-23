@@ -65,3 +65,13 @@ export type CartItem = {
   product: Product;
   qty: number;
 };
+
+export type Task = {
+  taskId: string;
+  title: string;
+  description: string;
+  assignedTo: string; // User ID
+  status: 'Tertunda' | 'Dikerjakan' | 'Selesai';
+  createdAt: string;
+  dueDate?: string;
+}

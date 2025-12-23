@@ -14,8 +14,9 @@ import {
   products as initialProducts,
   transactions as initialTransactions,
   customers as initialCustomers,
+  tasks as initialTasks,
 } from '@/lib/data';
-import type { Product, Transaction, User, Customer } from '@/lib/types';
+import type { Product, Transaction, User, Customer, Task } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
 import { ThemeProvider } from 'next-themes';
 
@@ -24,6 +25,7 @@ interface AppState {
   customers: Customer[];
   products: Product[];
   transactions: Transaction[];
+  tasks: Task[];
   currentUser: User | null;
   logoUrl: string | null;
 }
@@ -42,6 +44,9 @@ type Action =
   | { type: 'ADD_CUSTOMER'; payload: Customer }
   | { type: 'UPDATE_CUSTOMER'; payload: Customer }
   | { type: 'DELETE_CUSTOMER'; payload: string }
+  | { type: 'ADD_TASK'; payload: Task }
+  | { type: 'UPDATE_TASK'; payload: Task }
+  | { type: 'DELETE_TASK'; payload: string }
   | { type: 'SET_LOGO'; payload: string };
 
 
@@ -52,6 +57,7 @@ const initialState: AppState = {
   customers: initialCustomers,
   products: initialProducts,
   transactions: initialTransactions,
+  tasks: initialTasks,
   currentUser: adminUser || null,
   logoUrl: null,
 };
@@ -126,6 +132,20 @@ function appReducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         customers: state.customers.filter((c) => c.customerId !== action.payload),
+      };
+    case 'ADD_TASK':
+      return { ...state, tasks: [action.payload, ...state.tasks] };
+    case 'UPDATE_TASK':
+      return {
+        ...state,
+        tasks: state.tasks.map((t) =>
+          t.taskId === action.payload.taskId ? action.payload : t
+        ),
+      };
+    case 'DELETE_TASK':
+      return {
+        ...state,
+        tasks: state.tasks.filter((t) => t.taskId !== action.payload),
       };
     case 'SET_LOGO':
       return { ...state, logoUrl: action.payload };
