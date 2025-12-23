@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Wrench,
   Car,
+  Download,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -65,54 +66,71 @@ export default function ProductsPage() {
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      const data = new Uint8Array(e.target?.result as ArrayBuffer);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      const json: any[] = XLSX.utils.sheet_to_json(worksheet);
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const json: any[] = XLSX.utils.sheet_to_json(worksheet);
 
-      let importedCount = 0;
-      json.forEach((row) => {
-        const newProduct: Product = {
-          productId: `prod${Date.now()}${Math.floor(Math.random() * 1000)}`,
-          name: row['Nama Produk'],
-          barcode: String(row['Barcode']),
-          category: row['Kategori'],
-          priceBuy: Number(row['Harga Beli']),
-          priceSell: Number(row['Harga Jual']),
-          stock: Number(row['Stok']),
-          shelfLocation: row['Lokasi Rak'],
-          description: row['Deskripsi'],
-          imageUrl: row['URL Gambar'] || `https://picsum.photos/seed/${Math.random()}/400/400`,
-          createdAt: new Date().toISOString(),
-        };
+        let importedCount = 0;
+        let skippedCount = 0;
+        json.forEach((row) => {
+          // Basic validation to ensure essential columns exist
+          if (row['Nama Produk'] && row['Kategori'] && row['Harga Jual'] != null) {
+              const newProduct: Product = {
+                productId: `prod${Date.now()}${Math.floor(Math.random() * 1000)}`,
+                name: row['Nama Produk'],
+                barcode: String(row['Barcode'] || ''),
+                category: row['Kategori'],
+                priceBuy: Number(row['Harga Beli'] || 0),
+                priceSell: Number(row['Harga Jual']),
+                stock: Number(row['Stok'] || 0),
+                shelfLocation: row['Lokasi Rak'] || '-',
+                description: row['Deskripsi'] || '',
+                imageUrl: row['URL Gambar'] || `https://picsum.photos/seed/${Math.random()}/400/400`,
+                createdAt: new Date().toISOString(),
+              };
+              dispatch({ type: 'ADD_PRODUCT', payload: newProduct });
+              importedCount++;
+          } else {
+            skippedCount++;
+          }
+        });
 
-        if (newProduct.name && newProduct.category && newProduct.priceSell) {
-          dispatch({ type: 'ADD_PRODUCT', payload: newProduct });
-          importedCount++;
+        if (importedCount > 0) {
+          toast({
+            title: 'Impor Berhasil',
+            description: `${importedCount} produk berhasil diimpor. ${skippedCount > 0 ? `${skippedCount} baris dilewati.` : ''}`,
+          });
+        } else {
+          throw new Error('Tidak ada produk valid yang ditemukan dalam file.')
         }
-      });
-
-      if (importedCount > 0) {
-        toast({
-          title: 'Impor Berhasil',
-          description: `${importedCount} produk berhasil diimpor.`,
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Impor Gagal',
-          description:
-            'Tidak ada produk yang diimpor. Pastikan file Excel memiliki kolom yang benar: Nama Produk, Kategori, Harga Jual, dll.',
-        });
+      } catch (error) {
+         toast({
+            variant: 'destructive',
+            title: 'Impor Gagal',
+            description: 'Format file tidak sesuai atau tidak ada produk yang dapat diimpor. Pastikan file Excel memiliki kolom yang benar: Nama Produk, Kategori, Harga Jual, dll.',
+          });
+      } finally {
+        // Clear the file input
+        if(event.target) event.target.value = '';
       }
     };
     reader.readAsArrayBuffer(file);
-    if(event.target) event.target.value = '';
   };
   
   const handleBulkDelete = () => {
     const selectedIds = Object.keys(rowSelection);
+    if (selectedIds.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Tidak ada produk terpilih',
+        description: 'Pilih setidaknya satu produk untuk dihapus.'
+      });
+      return;
+    }
+    
     const productsToDelete = selectedIds.map(index => filteredProducts[parseInt(index, 10)]);
 
     productsToDelete.forEach(product => {
@@ -126,6 +144,35 @@ export default function ProductsPage() {
         description: `${selectedIds.length} produk telah dihapus.`
     });
     setRowSelection({});
+  };
+
+  const handleDownloadTemplate = () => {
+    const headers = [
+        ['Nama Produk', 'Barcode', 'Kategori', 'Harga Beli', 'Harga Jual', 'Stok', 'Lokasi Rak', 'Deskripsi', 'URL Gambar']
+    ];
+    // Add an example row
+    const exampleRow = [
+      ['Busi NGK', '123456789012', 'Sparepart', 35000, 50000, 50, 'Rak-C4', 'Busi original untuk motor matic', 'https://picsum.photos/seed/example/400/400']
+    ]
+
+    const worksheet = XLSX.utils.aoa_to_sheet([...headers, ...exampleRow]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Produk');
+    
+    // Set column widths
+    worksheet['!cols'] = [
+        { wch: 30 }, // Nama Produk
+        { wch: 15 }, // Barcode
+        { wch: 15 }, // Kategori
+        { wch: 15 }, // Harga Beli
+        { wch: 15 }, // Harga Jual
+        { wch: 10 }, // Stok
+        { wch: 15 }, // Lokasi Rak
+        { wch: 40 }, // Deskripsi
+        { wch: 40 }, // URL Gambar
+    ];
+
+    XLSX.writeFile(workbook, 'template_produk.xlsx');
   };
 
   const selectedRowsCount = Object.keys(rowSelection).length;
@@ -195,6 +242,10 @@ export default function ProductsPage() {
                     className="hidden"
                     accept=".xlsx, .xls, .csv"
                 />
+                 <Button variant="outline" onClick={handleDownloadTemplate}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Unduh Template
+                </Button>
                 <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
                     <Upload className="mr-2 h-4 w-4" />
                     Impor
