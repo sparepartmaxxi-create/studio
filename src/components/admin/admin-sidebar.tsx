@@ -29,9 +29,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 const navItems = [
   { href: '/admin/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/admin/products', icon: Package, label: 'Produk' },
-  { href: '/admin/users', icon: Users, label: 'Pengguna' },
   { href: '/admin/customers', icon: UsersRound, label: 'Pelanggan' },
   { href: '/admin/reports', icon: BarChart3, label: 'Laporan' },
+  { href: '/admin/users', icon: Users, label: 'Pengguna' },
 ];
 
 export default function AdminSidebar() {
