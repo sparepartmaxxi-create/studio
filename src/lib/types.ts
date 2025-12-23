@@ -27,6 +27,8 @@ export type Product = {
   stock: number;
   imageUrl: string;
   createdAt: string;
+  shelfLocation: string;
+  description: string;
 };
 
 export type Category = {

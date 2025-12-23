@@ -16,15 +16,27 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import type { Product } from '@/lib/types';
+import { ProductDetailDialog } from '@/components/admin/products/product-detail-dialog';
 
 export default function ProductsPage() {
   const { state } = useApp();
   const [categoryFilter, setCategoryFilter] = useState('Semua');
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const filteredProducts =
     categoryFilter === 'Semua'
       ? state.products
       : state.products.filter((p) => p.category === categoryFilter);
+
+  const handleViewDetails = (product: Product) => {
+    setSelectedProduct(product);
+    setIsDetailOpen(true);
+  };
+  
+  const productTransactions = state.transactions.filter(tx => 
+    tx.items.some(item => item.productId === selectedProduct?.productId)
+  );
 
   return (
     <>
@@ -60,8 +72,19 @@ export default function ProductsPage() {
         </Button>
       </PageHeader>
       <div className="rounded-lg border shadow-sm">
-        <ProductDataTable columns={productColumns} data={filteredProducts} />
+        <ProductDataTable
+          columns={productColumns(handleViewDetails)}
+          data={filteredProducts}
+        />
       </div>
+      {selectedProduct && (
+        <ProductDetailDialog
+          product={selectedProduct}
+          transactions={productTransactions}
+          isOpen={isDetailOpen}
+          onOpenChange={setIsDetailOpen}
+        />
+      )}
     </>
   );
 }

@@ -23,13 +23,14 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { Product } from '@/lib/types';
 
-interface DataTableProps<TData, TValue> {
+interface DataTableProps<TData extends Product, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function ProductDataTable<TData, TValue>({
+export function ProductDataTable<TData extends Product, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {

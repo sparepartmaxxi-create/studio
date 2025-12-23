@@ -17,7 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 
-export const productColumns: ColumnDef<Product>[] = [
+export const productColumns = (onViewDetails: (product: Product) => void): ColumnDef<Product>[] => [
   {
     id: 'select',
     header: ({ table }) => (
@@ -128,6 +128,9 @@ export const productColumns: ColumnDef<Product>[] = [
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onViewDetails(product)}>
+                  Lihat Detail
+                </DropdownMenuItem>
                 <DropdownMenuItem
                 onClick={() => navigator.clipboard.writeText(product.productId)}
                 >

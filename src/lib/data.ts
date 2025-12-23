@@ -77,6 +77,8 @@ export const products: Product[] = [
     stock: 150,
     imageUrl: 'https://picsum.photos/seed/101/400/400',
     createdAt: '2023-01-10T09:00:00Z',
+    shelfLocation: 'A1',
+    description: 'Kopi instan serbuk dengan gula.',
   },
   {
     productId: 'prod002',
@@ -88,6 +90,8 @@ export const products: Product[] = [
     stock: 80,
     imageUrl: 'https://picsum.photos/seed/102/400/400',
     createdAt: '2023-01-10T09:05:00Z',
+    shelfLocation: 'A1',
+    description: 'Teh celup asli, isi 25 kantong.',
   },
   {
     productId: 'prod003',
@@ -99,6 +103,8 @@ export const products: Product[] = [
     stock: 120,
     imageUrl: 'https://picsum.photos/seed/103/400/400',
     createdAt: '2023-01-10T09:10:00Z',
+    shelfLocation: 'B2',
+    description: 'Keripik kentang rasa rumput laut.',
   },
   {
     productId: 'prod004',
@@ -110,6 +116,8 @@ export const products: Product[] = [
     stock: 40,
     imageUrl: 'https://picsum.photos/seed/104/400/400',
     createdAt: '2023-01-10T09:15:00Z',
+    shelfLocation: 'C3',
+    description: 'Beras pulen dan wangi kualitas super.',
   },
   {
     productId: 'prod005',
@@ -121,6 +129,8 @@ export const products: Product[] = [
     stock: 200,
     imageUrl: 'https://picsum.photos/seed/105/400/400',
     createdAt: '2023-01-10T09:20:00Z',
+    shelfLocation: 'D4',
+    description: 'Sabun mandi anti-bakteri.',
   },
   {
     productId: 'prod006',
@@ -132,6 +142,8 @@ export const products: Product[] = [
     stock: 300,
     imageUrl: 'https://picsum.photos/seed/106/400/400',
     createdAt: '2023-01-11T11:00:00Z',
+    shelfLocation: 'C1',
+    description: 'Mi instan goreng rasa original.',
   },
   {
     productId: 'prod007',
@@ -143,6 +155,8 @@ export const products: Product[] = [
     stock: 15,
     imageUrl: 'https://picsum.photos/seed/201/400/400',
     createdAt: '2023-01-15T10:00:00Z',
+    shelfLocation: 'Showroom',
+    description: 'Motor matic Honda Beat CBS-ISS.',
   },
   {
     productId: 'prod008',
@@ -154,6 +168,8 @@ export const products: Product[] = [
     stock: 50,
     imageUrl: 'https://picsum.photos/seed/202/400/400',
     createdAt: '2023-01-15T10:05:00Z',
+    shelfLocation: 'Rak-A2',
+    description: 'Ban luar tubeless untuk motor matic.',
   },
   {
     productId: 'prod009',
@@ -165,6 +181,8 @@ export const products: Product[] = [
     stock: 100,
     imageUrl: 'https://picsum.photos/seed/203/400/400',
     createdAt: '2023-01-15T10:10:00Z',
+    shelfLocation: 'Rak-B1',
+    description: 'Oli mesin AHM MPX 2 0.8L.',
   },
   {
     productId: 'prod010',
@@ -176,6 +194,8 @@ export const products: Product[] = [
     stock: 8,
     imageUrl: 'https://picsum.photos/seed/204/400/400',
     createdAt: '2023-01-15T10:15:00Z',
+    shelfLocation: 'Showroom',
+    description: 'Motor sport Yamaha R15 Connected.',
   }
 ];
 
@@ -238,4 +258,21 @@ export const transactions: Transaction[] = [
     paymentMethod: 'Tunai',
     createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
   },
+  {
+    transactionId: 'trx004',
+    kasirId: 'kasir001',
+    kasirName: 'Budi Kasir',
+    items: [
+      {
+        productId: 'prod001',
+        name: 'Kopi Instan ABC',
+        qty: 5,
+        price: 1500,
+        subtotal: 7500,
+      },
+    ],
+    total: 7500,
+    paymentMethod: 'QRIS',
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  }
 ];
