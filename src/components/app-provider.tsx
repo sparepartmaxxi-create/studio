@@ -15,7 +15,7 @@ import {
   transactions as initialTransactions,
 } from '@/lib/data';
 import type { Product, Transaction, User } from '@/lib/types';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ThemeProvider } from 'next-themes';
 
 interface AppState {
@@ -38,11 +38,13 @@ type Action =
   | { type: 'DELETE_USER'; payload: string };
 
 
+const adminUser = initialUsers.find(u => u.role === 'admin');
+
 const initialState: AppState = {
   users: initialUsers,
   products: initialProducts,
   transactions: initialTransactions,
-  currentUser: null,
+  currentUser: adminUser || null,
 };
 
 const AppContext = createContext<{
@@ -67,15 +69,9 @@ function appReducer(state: AppState, action: Action): AppState {
         ),
       };
     case 'SET_CURRENT_USER':
-      if (action.payload) {
-        localStorage.setItem('currentUser', JSON.stringify(action.payload));
-      } else {
-        localStorage.removeItem('currentUser');
-      }
       return { ...state, currentUser: action.payload };
     case 'LOGOUT':
-      localStorage.removeItem('currentUser');
-      return { ...state, currentUser: null };
+       return { ...state, currentUser: null };
     case 'ADD_PRODUCT':
       return { ...state, products: [action.payload, ...state.products] };
     case 'UPDATE_PRODUCT':
@@ -111,44 +107,13 @@ function appReducer(state: AppState, action: Action): AppState {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
-  const [isInitialized, setIsInitialized] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('currentUser');
-      if (storedUser) {
-        const user: User = JSON.parse(storedUser);
-        dispatch({ type: 'SET_CURRENT_USER', payload: user });
-      }
-    } catch (error) {
-      console.error('Failed to parse user from localStorage', error);
-      localStorage.removeItem('currentUser');
-    }
-    setIsInitialized(true);
-  }, []);
-
-  useEffect(() => {
-    if (isInitialized) {
-      if (state.currentUser) {
-        const path =
-          state.currentUser.role === 'admin'
-            ? '/admin/dashboard'
-            : '/kasir/dashboard';
-        if(window.location.pathname === '/'){
-          router.push(path);
-        }
-      } else {
-        if(window.location.pathname !== '/'){
-           router.push('/');
-        }
-      }
-    }
-  }, [state.currentUser, isInitialized, router]);
-
-  if (!isInitialized) {
-    return null; 
-  }
+    // Since we are not logging in, just keep the user as is.
+    // If you want to re-implement login, you'd handle routing here.
+  }, [state.currentUser, router, pathname]);
 
   return (
     <AppContext.Provider value={{ state, dispatch }}>

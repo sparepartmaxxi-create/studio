@@ -97,10 +97,6 @@ export default function AdminHeader() {
         />
       </div>
       <ThemeToggle />
-       <Button size="sm" variant="outline" onClick={handleLogout} className="hidden sm:flex items-center gap-2">
-            <LogOut className="h-4 w-4" />
-            Keluar
-        </Button>
     </header>
   );
 }

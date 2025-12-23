@@ -23,7 +23,9 @@ export default function KasirHeader() {
   const { currentUser } = state;
 
   const handleLogout = () => {
-    dispatch({ type: 'LOGOUT' });
+    // Since there is no login, we can't really log out.
+    // Redirecting to the main page might be an option if login is re-added.
+    window.location.href = '/';
   };
   
   const navLinks = [

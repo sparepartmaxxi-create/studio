@@ -37,10 +37,6 @@ export default function AdminSidebar() {
   const { state, dispatch } = useApp();
   const { currentUser } = state;
 
-  const handleLogout = () => {
-    dispatch({ type: 'LOGOUT' });
-  };
-
   return (
     <div className="hidden border-r bg-muted/40 md:block">
       <div className="flex h-full max-h-screen flex-col gap-2">
@@ -82,12 +78,6 @@ export default function AdminSidebar() {
                         <CardDescription className="text-xs">{currentUser?.email}</CardDescription>
                     </div>
                 </CardHeader>
-                <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                    <Button size="sm" variant="outline" className="w-full justify-start gap-2" onClick={handleLogout}>
-                        <LogOut className="h-4 w-4" />
-                        Keluar
-                    </Button>
-                </CardContent>
             </Card>
         </div>
       </div>
