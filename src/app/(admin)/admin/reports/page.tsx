@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileDown, FileText, Package, Wrench } from 'lucide-react';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import * as XLSX from 'xlsx';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('id-ID', {
@@ -36,8 +38,10 @@ const formatDate = (dateString: string) => {
 
 const TransactionHistoryTable = ({
   transactions,
+  productCategory
 }: {
   transactions: Transaction[];
+  productCategory: 'unit' | 'sparepart';
 }) => {
   if (transactions.length === 0) {
     return (
@@ -56,6 +60,7 @@ const TransactionHistoryTable = ({
               <TableHead>ID Transaksi</TableHead>
               <TableHead>Pelanggan</TableHead>
               <TableHead>Item</TableHead>
+              {productCategory === 'unit' && <TableHead>Status</TableHead>}
               <TableHead>Kasir</TableHead>
               <TableHead className="text-right">Total</TableHead>
             </TableRow>
@@ -75,6 +80,18 @@ const TransactionHistoryTable = ({
                     </div>
                   ))}
                 </TableCell>
+                {productCategory === 'unit' && 
+                  <TableCell>
+                    <Badge variant={
+                      tx.transactionStatus === 'Kredit' ? 'destructive' : 
+                      tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
+                    }
+                    className={cn(tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80')}
+                    >
+                      {tx.transactionStatus}
+                    </Badge>
+                  </TableCell>
+                }
                 <TableCell>{tx.kasirName}</TableCell>
                 <TableCell className="text-right font-medium">
                   {formatCurrency(tx.total)}
@@ -180,6 +197,7 @@ export default function ReportsPage() {
                 'Tanggal': formatDate(tx.createdAt),
                 'Kasir': tx.kasirName,
                 'Pelanggan': tx.customerName || '-',
+                'Status': tx.transactionStatus,
                 'Nama Produk': item.name,
                 'Jumlah': item.qty,
                 'Harga Satuan': item.price,
@@ -289,8 +307,8 @@ export default function ReportsPage() {
       </PageHeader>
       
       <div className="mt-4">
-        {view === 'sparepart' && <TransactionHistoryTable transactions={sparepartTransactions} />}
-        {view === 'unit' && <TransactionHistoryTable transactions={unitTransactions} />}
+        {view === 'sparepart' && <TransactionHistoryTable transactions={sparepartTransactions} productCategory='sparepart'/>}
+        {view === 'unit' && <TransactionHistoryTable transactions={unitTransactions} productCategory='unit'/>}
         {view === 'incoming' && <IncomingGoodsTable products={state.products} />}
       </div>
     </>

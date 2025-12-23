@@ -176,6 +176,7 @@ export const transactions: Transaction[] = [
     subtotal: 18500000,
     total: 18500000,
     paymentMethod: 'Tunai',
+    transactionStatus: 'Cash',
     customerId: 'cust001',
     customerName: 'Andi Pelanggan',
     createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),

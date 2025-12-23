@@ -21,14 +21,13 @@ import {
   Plus,
 } from 'lucide-react';
 import { useApp } from '../app-provider';
-import type { Product, CartItem } from '@/lib/types';
+import type { Product, CartItem, Transaction } from '@/lib/types';
 import Image from 'next/image';
 import { Separator } from '../ui/separator';
 import { ScrollArea } from '../ui/scroll-area';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { ReceiptDialog } from './receipt-dialog';
-import type { Transaction } from '@/lib/types';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Select,
@@ -52,6 +51,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'Tunai' | 'QRIS'>('Tunai');
+  const [transactionStatus, setTransactionStatus] = useState<'Cash' | 'Kredit' | 'Tempo'>('Cash');
   const [lastTransaction, setLastTransaction] = useState<Transaction | null>(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [discountType, setDiscountType] = useState<'percentage' | 'amount'>('amount');
@@ -165,6 +165,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       discountAmount: discountValue > 0 ? discountAmount : undefined,
       total,
       paymentMethod,
+      transactionStatus: productCategory === 'unit' ? transactionStatus : undefined,
       createdAt: new Date().toISOString(),
     };
 
@@ -448,7 +449,26 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                       </ToggleGroupItem>
                     </ToggleGroup>
                 </div>
-                <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)}>
+                {productCategory === 'unit' && (
+                  <div className="space-y-2">
+                    <Label>Status Pembayaran</Label>
+                    <RadioGroup defaultValue="Cash" value={transactionStatus} onValueChange={(value: 'Cash' | 'Kredit' | 'Tempo') => setTransactionStatus(value)} className="flex gap-4">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Cash" id="s-cash" />
+                        <Label htmlFor="s-cash">Cash</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Kredit" id="s-kredit" />
+                        <Label htmlFor="s-kredit">Kredit</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Tempo" id="s-tempo" />
+                        <Label htmlFor="s-tempo">Tempo</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
+                <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)} className="flex gap-4">
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Tunai" id="r-cash" />
                     <Label htmlFor="r-cash">Tunai</Label>
