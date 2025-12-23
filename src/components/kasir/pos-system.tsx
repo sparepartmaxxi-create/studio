@@ -505,16 +505,18 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                     )}
                   </div>
                 )}
-                <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)} className="flex gap-4">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Tunai" id="r-cash" />
-                    <Label htmlFor="r-cash">Tunai</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="QRIS" id="r-qris" />
-                    <Label htmlFor="r-qris">QRIS</Label>
-                  </div>
-                </RadioGroup>
+                {productCategory === 'sparepart' && (
+                  <RadioGroup defaultValue="Tunai" value={paymentMethod} onValueChange={(value: 'Tunai' | 'QRIS') => setPaymentMethod(value)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Tunai" id="r-cash" />
+                      <Label htmlFor="r-cash">Tunai</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="QRIS" id="r-qris" />
+                      <Label htmlFor="r-qris">QRIS</Label>
+                    </div>
+                  </RadioGroup>
+                )}
                 <Separator />
                 <div className="space-y-1 text-sm">
                    <div className="flex justify-between">
