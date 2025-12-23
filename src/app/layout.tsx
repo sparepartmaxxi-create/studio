@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Toko Cepat: Solusi POS Modern',
+  title: 'maxxi pemalang: Solusi POS Modern',
   description:
     'Aplikasi Point of Sale (POS) real-time untuk toko kecil–menengah berbasis web.',
 };

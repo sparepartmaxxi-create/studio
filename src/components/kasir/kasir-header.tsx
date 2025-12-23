@@ -38,7 +38,7 @@ export default function KasirHeader() {
       <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
         <Link href="/kasir/dashboard" className="flex items-center gap-2 text-lg font-semibold md:text-base">
           <Logo className="h-8 w-auto text-primary" />
-          <span className="sr-only">Toko Cepat</span>
+          <span className="sr-only">maxxi pemalang</span>
         </Link>
         {navLinks.map(link => (
           <Link

@@ -9,7 +9,7 @@ export default function Logo(props: SVGProps<SVGSVGElement>) {
             <ShoppingCart className="h-6 w-6" />
         </div>
       <h1 className={cn('font-headline text-2xl font-bold text-primary', props.className)}>
-        Toko Cepat
+        maxxi pemalang
       </h1>
     </div>
   );
