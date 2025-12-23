@@ -35,24 +35,24 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 222.2 47.4% 11.2%;
-    --foreground: 0 0% 100%;
-    --card: 222.2 47.4% 11.2%;
-    --card-foreground: 0 0% 100%;
-    --popover: 222.2 47.4% 11.2%;
-    --popover-foreground: 0 0% 100%;
+    --background: 240 4% 16%;
+    --foreground: 0 0% 98%;
+    --card: 240 4% 16%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 4% 16%;
+    --popover-foreground: 0 0% 98%;
     --primary: 9 90% 60%;
     --primary-foreground: 9 100% 15%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --secondary: 240 4% 20%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 20%;
+    --muted-foreground: 240 4% 65%;
     --accent: 180 80% 50%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 240 4% 25%;
+    --input: 240 4% 25%;
     --ring: 9 90% 60%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
