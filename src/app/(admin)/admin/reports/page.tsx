@@ -39,74 +39,104 @@ const formatDate = (dateString: string) => {
   });
 };
 
-const TransactionHistoryTable = ({
+
+const getKabupaten = (address: string | undefined): string => {
+    if (!address) return 'Tidak Diketahui';
+    const parts = address.split(',');
+    return parts.length > 1 ? parts[1].trim() : parts[0].trim();
+}
+
+
+const SparepartTransactionAccordion = ({ 
   transactions,
-  productCategory
-}: {
+  customers
+}: { 
   transactions: Transaction[];
-  productCategory: 'unit' | 'sparepart';
+  customers: Customer[];
 }) => {
+
   if (transactions.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30">
-        <p className="text-muted-foreground">Tidak ada riwayat transaksi.</p>
+        <p className="text-muted-foreground">Tidak ada riwayat transaksi sparepart.</p>
       </div>
     );
   }
+
   return (
-    <ScrollArea className="h-[calc(100vh-20rem)]">
-      <div className="rounded-lg border shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tanggal</TableHead>
-              <TableHead>ID Transaksi</TableHead>
-              <TableHead>Pelanggan</TableHead>
-              <TableHead>Item</TableHead>
-              {productCategory === 'unit' && <TableHead>Status</TableHead>}
-              <TableHead>Kasir</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {transactions.map((tx) => (
-              <TableRow key={tx.transactionId}>
-                <TableCell>{formatDate(tx.createdAt)}</TableCell>
-                <TableCell className="font-mono text-xs">
-                  {tx.transactionId}
-                </TableCell>
-                <TableCell>{tx.customerName || '-'}</TableCell>
-                <TableCell>
-                  {tx.items.map((item) => (
-                    <div key={item.productId}>
-                      {item.name} (x{item.qty})
+    <ScrollArea className="h-[calc(100vh-20rem)] pr-4">
+      <Accordion type="single" collapsible className="w-full space-y-2">
+        {transactions.map(tx => {
+          const customer = customers.find(c => c.customerId === tx.customerId);
+          const kabupaten = getKabupaten(customer?.address);
+
+          return (
+            <AccordionItem value={tx.transactionId} key={tx.transactionId} className="border-b-0">
+               <Card className="shadow-sm">
+                <AccordionTrigger className="p-4 hover:no-underline text-left">
+                  <div className="flex-1 grid grid-cols-3 gap-4 items-center">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Pelanggan</p>
+                        <p className="font-semibold">{tx.customerName || 'Walk-in'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Total</p>
+                        <p className="font-semibold">{formatCurrency(tx.total)}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Asal</p>
+                        <p className="font-semibold">{kabupaten}</p>
+                      </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="px-4 pb-4">
+                    <Separator className="mb-4" />
+                    <div className="space-y-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">ID Transaksi: <span className="font-mono">{tx.transactionId}</span></p>
+                          <p className="text-xs text-muted-foreground">Tanggal: {formatDate(tx.createdAt)}</p>
+                          <p className="text-xs text-muted-foreground">Kasir: {tx.kasirName}</p>
+                        </div>
+
+                        {tx.items.map(item => (
+                            <div key={item.productId} className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
+                                <div>
+                                    <p className="font-medium">{item.name}</p>
+                                    <p className="text-sm text-muted-foreground">{item.qty} pcs</p>
+                                </div>
+                                <p className="font-medium">{formatCurrency(item.subtotal)}</p>
+                            </div>
+                        ))}
+                        
+                        <div className="space-y-1 pt-2 border-t">
+                            <div className="flex justify-between text-sm">
+                                <p>Subtotal</p>
+                                <p>{formatCurrency(tx.subtotal)}</p>
+                            </div>
+                            {tx.discountAmount && tx.discountAmount > 0 ? (
+                                <div className="flex justify-between text-sm text-destructive">
+                                    <p>Diskon</p>
+                                    <p>-{formatCurrency(tx.discountAmount)}</p>
+                                </div>
+                            ) : null}
+                            <div className="flex justify-between text-base font-bold">
+                                <p>Total</p>
+                                <p>{formatCurrency(tx.total)}</p>
+                            </div>
+                        </div>
                     </div>
-                  ))}
-                </TableCell>
-                {productCategory === 'unit' && 
-                  <TableCell>
-                    <Badge variant={
-                      tx.transactionStatus === 'Kredit' ? 'destructive' : 
-                      tx.transactionStatus === 'Tempo' ? 'accent' : 'secondary'
-                    }
-                    className={cn(tx.transactionStatus === 'Kredit' && 'bg-amber-600 hover:bg-amber-600/80')}
-                    >
-                      {tx.transactionStatus}
-                    </Badge>
-                  </TableCell>
-                }
-                <TableCell>{tx.kasirName}</TableCell>
-                <TableCell className="text-right font-medium">
-                  {formatCurrency(tx.total)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                  </div>
+                </AccordionContent>
+               </Card>
+            </AccordionItem>
+          )
+        })}
+      </Accordion>
     </ScrollArea>
-  );
-};
+  )
+}
+
 
 const UnitTransactionAccordion = ({ 
   transactions,
@@ -115,12 +145,6 @@ const UnitTransactionAccordion = ({
   transactions: Transaction[];
   customers: Customer[];
 }) => {
-
-  const getKabupaten = (address: string | undefined): string => {
-    if (!address) return 'Tidak Diketahui';
-    const parts = address.split(',');
-    return parts.length > 1 ? parts[1].trim() : parts[0].trim();
-  }
 
   if (transactions.length === 0) {
     return (
@@ -411,7 +435,7 @@ export default function ReportsPage() {
       </PageHeader>
       
       <div className="mt-4">
-        {view === 'sparepart' && <TransactionHistoryTable transactions={sparepartTransactions} productCategory='sparepart'/>}
+        {view === 'sparepart' && <SparepartTransactionAccordion transactions={sparepartTransactions} customers={state.customers} />}
         {view === 'unit' && <UnitTransactionAccordion transactions={unitTransactions} customers={state.customers} />}
         {view === 'incoming' && <IncomingGoodsTable products={state.products} />}
       </div>
