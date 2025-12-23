@@ -1,13 +1,81 @@
 'use client';
+import { useState } from 'react';
 import { useApp } from '@/components/app-provider';
 import PageHeader from '@/components/admin/page-header';
-import { customerColumns } from '@/components/admin/customers/columns';
+import { getCustomerColumns } from '@/components/admin/customers/columns';
 import { CustomerDataTable } from '@/components/admin/customers/data-table';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
+import type { Customer } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { CustomerFormDialog } from '@/components/admin/customers/customer-form-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function CustomersPage() {
-  const { state } = useApp();
+  const { state, dispatch } = useApp();
+  const { toast } = useToast();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+
+  const handleOpenForm = (customer: Customer | null = null) => {
+    setSelectedCustomer(customer);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDeleteAlert = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setIsDeleteAlertOpen(true);
+  };
+
+  const handleSaveCustomer = (customerData: Omit<Customer, 'customerId' | 'createdAt' | 'totalTransactions' | 'totalSpent'>) => {
+    if (selectedCustomer) {
+      // Update
+      const updatedCustomer: Customer = {
+        ...selectedCustomer,
+        ...customerData,
+      };
+      dispatch({ type: 'UPDATE_CUSTOMER', payload: updatedCustomer });
+      toast({ title: 'Pelanggan Diperbarui', description: `Data untuk ${customerData.name} telah disimpan.` });
+    } else {
+      // Create
+      const newCustomer: Customer = {
+        ...customerData,
+        customerId: `cust${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        totalTransactions: 0,
+        totalSpent: 0,
+      };
+      dispatch({ type: 'ADD_CUSTOMER', payload: newCustomer });
+      toast({ title: 'Pelanggan Ditambahkan', description: `${customerData.name} telah ditambahkan ke daftar.` });
+    }
+    setIsFormOpen(false);
+    setSelectedCustomer(null);
+  };
+
+  const handleDeleteCustomer = () => {
+    if (selectedCustomer) {
+      dispatch({ type: 'DELETE_CUSTOMER', payload: selectedCustomer.customerId });
+      toast({
+        variant: 'destructive',
+        title: 'Pelanggan Dihapus',
+        description: `Pelanggan ${selectedCustomer.name} telah dihapus.`,
+      });
+      setIsDeleteAlertOpen(false);
+      setSelectedCustomer(null);
+    }
+  };
+  
+  const customerColumns = getCustomerColumns({ onEdit: handleOpenForm, onDelete: handleOpenDeleteAlert });
 
   return (
     <>
@@ -15,7 +83,7 @@ export default function CustomersPage() {
         title="Manajemen Pelanggan"
         description="Tambah, edit, dan kelola semua pelanggan Anda."
       >
-        <Button>
+        <Button onClick={() => handleOpenForm()}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Tambah Pelanggan
         </Button>
@@ -23,6 +91,31 @@ export default function CustomersPage() {
       <div className="rounded-lg border shadow-sm">
         <CustomerDataTable columns={customerColumns} data={state.customers} />
       </div>
+
+      <CustomerFormDialog
+        isOpen={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        customer={selectedCustomer}
+        onSave={handleSaveCustomer}
+      />
+
+      <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus pelanggan
+              bernama <span className="font-bold">{selectedCustomer?.name}</span> secara permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSelectedCustomer(null)}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteCustomer} className="bg-destructive hover:bg-destructive/90">
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

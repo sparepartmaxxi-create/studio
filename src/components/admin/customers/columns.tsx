@@ -16,7 +16,12 @@ import type { Customer } from '@/lib/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-export const customerColumns: ColumnDef<Customer>[] = [
+type CustomerColumnsProps = {
+  onEdit: (customer: Customer) => void;
+  onDelete: (customer: Customer) => void;
+};
+
+export const getCustomerColumns = ({ onEdit, onDelete }: CustomerColumnsProps): ColumnDef<Customer>[] => [
   {
     id: 'select',
     header: ({ table }) => (
@@ -128,8 +133,8 @@ export const customerColumns: ColumnDef<Customer>[] = [
                 Salin ID Pelanggan
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Edit Pelanggan</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+              <DropdownMenuItem onClick={() => onEdit(customer)}>Edit Pelanggan</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDelete(customer)} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                 Hapus Pelanggan
               </DropdownMenuItem>
             </DropdownMenuContent>
