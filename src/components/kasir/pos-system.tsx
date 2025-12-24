@@ -155,10 +155,13 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   };
 
   const { subtotal, discountAmount, total } = useMemo(() => {
-    const currentSubtotal = cart.reduce(
-      (total, item) => total + item.product.priceSell * item.qty,
-      0
-    );
+    const currentSubtotal = cart.reduce((total, item) => {
+        // If it's a Unit transaction, only add price for 'Unit' category items
+        if (productCategory === 'unit' && item.product.category === 'Sparepart') {
+          return total; // Add 0 for bonus spareparts
+        }
+        return total + item.product.priceSell * item.qty;
+      }, 0);
 
     let currentDiscountAmount = 0;
     if (discountValue > 0) {
@@ -174,7 +177,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     const currentTotal = currentSubtotal - currentDiscountAmount;
 
     return { subtotal: currentSubtotal, discountAmount: currentDiscountAmount, total: currentTotal };
-  }, [cart, discountType, discountValue]);
+  }, [cart, discountType, discountValue, productCategory]);
 
 
   const handlePayment = () => {
@@ -199,15 +202,18 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       kasirName: state.currentUser?.name || 'Unknown',
       customerId: selectedCustomer?.customerId,
       customerName: selectedCustomer?.name,
-      items: cart.map(item => ({
-        productId: item.product.productId,
-        name: item.product.name,
-        qty: item.qty,
-        price: item.product.priceSell,
-        subtotal: item.product.priceSell * item.qty,
-        nomorRangka: item.product.nomorRangka,
-        nomorMesin: item.product.nomorMesin,
-      })),
+      items: cart.map(item => {
+        const isBonus = productCategory === 'unit' && item.product.category === 'Sparepart';
+        return {
+            productId: item.product.productId,
+            name: item.product.name,
+            qty: item.qty,
+            price: isBonus ? 0 : item.product.priceSell,
+            subtotal: isBonus ? 0 : item.product.priceSell * item.qty,
+            nomorRangka: item.product.nomorRangka,
+            nomorMesin: item.product.nomorMesin,
+        }
+      }),
       subtotal,
       discountType: discountValue > 0 ? discountType : undefined,
       discountValue: discountValue > 0 ? discountValue : undefined,
@@ -313,7 +319,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
 
     return baseColumns;
 
-  }, [productCategory, addToCart, formatCurrency]);
+  }, [productCategory]);
   
 
   const creditDetails = useMemo(() => {
@@ -378,7 +384,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             </CardHeader>
             <CardContent className="p-0">
                <ProductDataTable
-                    columns={transactionTableColumns}
+                    columns={transactionTableColumns.filter(c => c.header !== 'Nomor Rangka' && c.header !== 'Nomor Mesin')}
                     data={sparepartProducts}
                     rowSelection={rowSelection}
                     setRowSelection={setRowSelection}
@@ -407,42 +413,45 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {cart.map((item) => (
-                    <div key={item.product.productId} className="flex items-center gap-4">
-                      <Image
-                        src={item.product.imageUrl}
-                        alt={item.product.name}
-                        width={48}
-                        height={48}
-                        className="rounded-md object-cover"
-                      />
-                      <div className="flex-1">
-                        <p className="truncate text-sm font-medium">{item.product.name}</p>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6"
-                            onClick={() => updateQuantity(item.product.productId, item.qty - 1)}
-                          >
-                            <MinusCircle className="h-4 w-4" />
-                          </Button>
-                          <span className="w-4 text-center text-sm">{item.qty.toLocaleString('id-ID')}</span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6"
-                            onClick={() => addToCart(item.product)}
-                          >
-                            <PlusCircle className="h-4 w-4" />
-                          </Button>
+                  {cart.map((item) => {
+                    const isBonus = productCategory === 'unit' && item.product.category === 'Sparepart';
+                    return (
+                        <div key={item.product.productId} className="flex items-center gap-4">
+                        <Image
+                            src={item.product.imageUrl}
+                            alt={item.product.name}
+                            width={48}
+                            height={48}
+                            className="rounded-md object-cover"
+                        />
+                        <div className="flex-1">
+                            <p className="truncate text-sm font-medium">{item.product.name}</p>
+                            <div className="flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => updateQuantity(item.product.productId, item.qty - 1)}
+                            >
+                                <MinusCircle className="h-4 w-4" />
+                            </Button>
+                            <span className="w-4 text-center text-sm">{item.qty.toLocaleString('id-ID')}</span>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => addToCart(item.product)}
+                            >
+                                <PlusCircle className="h-4 w-4" />
+                            </Button>
+                            </div>
                         </div>
-                      </div>
-                      <p className="text-sm font-semibold">
-                        {formatCurrency(item.product.priceSell * item.qty)}
-                      </p>
-                    </div>
-                  ))}
+                        <p className="text-sm font-semibold">
+                            {isBonus ? 'BONUS' : formatCurrency(item.product.priceSell * item.qty)}
+                        </p>
+                        </div>
+                    )
+                  })}
                 </div>
               )}
             </ScrollArea>
