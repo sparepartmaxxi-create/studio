@@ -51,6 +51,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const { state, dispatch } = useApp();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
+  const [bonusSearchTerm, setBonusSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'Tunai' | 'QRIS'>('Tunai');
   const [transactionStatus, setTransactionStatus] = useState<'Cash' | 'Kredit' | 'Tempo'>('Cash');
@@ -78,26 +79,40 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     }).format(amount);
   };
 
-  const filteredProducts = useMemo(() => {
-    let products = state.products;
-
-    if (productCategory === 'unit') {
-      products = products.filter(p => p.category === 'Unit' || p.category === 'Sparepart');
-    } else if (productCategory === 'sparepart') {
-      const categoryString = productCategory.charAt(0).toUpperCase() + productCategory.slice(1);
-      products = products.filter(p => p.category === categoryString);
-    }
-
+  const unitProducts = useMemo(() => {
+    let products = state.products.filter(p => p.category === 'Unit');
     if (!searchTerm) {
       return products;
     }
-    
     return products.filter(
       (product) =>
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.barcode?.includes(searchTerm)
     );
-  }, [state.products, searchTerm, productCategory]);
+  }, [state.products, searchTerm]);
+
+  const sparepartProducts = useMemo(() => {
+    let products = state.products.filter(p => p.category === 'Sparepart');
+    if (productCategory === 'unit') { // For bonus section
+        if (!bonusSearchTerm) return products;
+        return products.filter(
+            (product) =>
+              product.name.toLowerCase().includes(bonusSearchTerm.toLowerCase()) ||
+              product.barcode?.includes(bonusSearchTerm)
+        );
+    }
+    // For regular sparepart transaction
+    if (!searchTerm) return products;
+    return products.filter(
+        (product) =>
+          product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.barcode?.includes(searchTerm)
+      );
+
+  }, [state.products, searchTerm, bonusSearchTerm, productCategory]);
+
+  const filteredProducts = productCategory === 'unit' ? unitProducts : sparepartProducts;
+
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -198,7 +213,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       discountValue: discountValue > 0 ? discountValue : undefined,
       discountAmount: discountValue > 0 ? discountAmount : undefined,
       total,
-      paymentMethod,
+      paymentMethod: cartHasUnit ? 'Tunai' : paymentMethod, // Payment method for Unit is always 'Tunai' in this logic, status defines credit/cash
       transactionStatus: cartHasUnit ? transactionStatus : 'Cash',
       dpAmount: cartHasUnit && transactionStatus === 'Kredit' && dpAmount > 0 ? dpAmount : undefined,
       createdAt: new Date().toISOString(),
@@ -324,7 +339,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             <div className="relative">
               <Search className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Cari produk berdasarkan nama atau barcode..."
+                placeholder={productCategory === 'unit' ? "Cari unit kendaraan..." : "Cari sparepart..."}
                 className="pl-8"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -332,62 +347,40 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {productCategory === 'sparepart' || productCategory === 'unit' ? (
-                <div className="p-0">
-                     <ProductDataTable
-                        columns={transactionTableColumns}
-                        data={filteredProducts}
-                        rowSelection={rowSelection}
-                        setRowSelection={setRowSelection}
-                     />
-                </div>
-            ) : (
-                <ScrollArea className="h-[calc(100vh-20rem)]">
-                <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                    {filteredProducts.map((product) => (
-                    <Card
-                        key={product.productId}
-                        className="overflow-hidden transition-all hover:shadow-md group"
-                    >
-                        <div className="relative">
-                        <Image
-                            src={product.imageUrl}
-                            alt={product.name}
-                            width={200}
-                            height={200}
-                            className="aspect-square w-full object-cover"
-                        />
-                        {product.stock === 0 ? (
-                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <p className="text-white font-bold">Stok Habis</p>
-                            </div>
-                        ) : (
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                <Button size="icon" variant="secondary" onClick={() => handleViewDetails(product)}>
-                                    <Eye className="h-5 w-5"/>
-                                </Button>
-                                <Button size="icon" onClick={() => addToCart(product)}>
-                                    <PlusCircle className="h-5 w-5"/>
-                                </Button>
-                            </div>
-                        )}
-                        </div>
-                        <div className="p-2">
-                        <h3 className="truncate text-sm font-medium">
-                            {product.name}
-                        </h3>
-                        <p className="text-sm font-bold text-primary">
-                            {formatCurrency(product.priceSell)}
-                        </p>
-                        </div>
-                    </Card>
-                    ))}
-                </div>
-                </ScrollArea>
-            )}
-            
+            <ProductDataTable
+                columns={transactionTableColumns}
+                data={filteredProducts}
+                rowSelection={rowSelection}
+                setRowSelection={setRowSelection}
+             />
           </CardContent>
         </Card>
+
+        {productCategory === 'unit' && (
+          <Card>
+            <CardHeader className="p-4">
+              <CardTitle>Bonus Sparepart</CardTitle>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Cari sparepart bonus (helm, jaket, oli, dll)..."
+                  className="pl-8"
+                  value={bonusSearchTerm}
+                  onChange={(e) => setBonusSearchTerm(e.target.value)}
+                />
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+               <ProductDataTable
+                    columns={transactionTableColumns}
+                    data={sparepartProducts}
+                    rowSelection={rowSelection}
+                    setRowSelection={setRowSelection}
+                />
+            </CardContent>
+          </Card>
+        )}
+
       </div>
 
       <div>
