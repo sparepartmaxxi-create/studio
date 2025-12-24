@@ -1,5 +1,25 @@
 export const jawaTengahData = [
   {
+    name: 'Kabupaten Brebes',
+    districts: [
+      { name: 'Kecamatan Brebes', villages: ['Desa Brebes 1', 'Desa Brebes 2'] },
+      { name: 'Kecamatan Jatibarang', villages: ['Desa Jatibarang 1', 'Desa Jatibarang 2'] },
+    ]
+  },
+  {
+    name: 'Kabupaten Tegal',
+    districts: [
+        {
+            name: 'Kecamatan Slawi',
+            villages: ['Slawi Kulon', 'Slawi Wetan', 'Kagok', 'Kudaile', 'Dukuhwringin', 'Dukuhsalam', 'Trayeman', 'Procot', 'Kalijambe', 'Kagok'],
+        },
+        {
+            name: 'Kecamatan Adiwerna',
+            villages: ['Adiwerna', 'Gumalar', 'Harjosari Kidul', 'Harjosari Lor', 'Kaliwadas', 'Lemahduwur', 'Pedeslohor', 'Penarukan', 'Tembok Kidul', 'Ujungrusi'],
+        }
+    ]
+  },
+  {
     name: 'Kabupaten Pemalang',
     districts: [
       {
@@ -30,16 +50,17 @@ export const jawaTengahData = [
     ],
   },
   {
-    name: 'Kabupaten Tegal',
+    name: 'Kabupaten Batang',
     districts: [
-        {
-            name: 'Kecamatan Slawi',
-            villages: ['Slawi Kulon', 'Slawi Wetan', 'Kagok', 'Kudaile', 'Dukuhwringin', 'Dukuhsalam', 'Trayeman', 'Procot', 'Kalijambe', 'Kagok'],
-        },
-        {
-            name: 'Kecamatan Adiwerna',
-            villages: ['Adiwerna', 'Gumalar', 'Harjosari Kidul', 'Harjosari Lor', 'Kaliwadas', 'Lemahduwur', 'Pedeslohor', 'Penarukan', 'Tembok Kidul', 'Ujungrusi'],
-        }
+        { name: 'Kecamatan Batang', villages: ['Desa Batang 1', 'Desa Batang 2'] },
+        { name: 'Kecamatan Gringsing', villages: ['Desa Gringsing 1', 'Desa Gringsing 2'] },
+    ]
+  },
+  {
+    name: 'Kabupaten Kendal',
+    districts: [
+        { name: 'Kecamatan Kendal', villages: ['Desa Kendal 1', 'Desa Kendal 2'] },
+        { name: 'Kecamatan Weleri', villages: ['Desa Weleri 1', 'Desa Weleri 2'] },
     ]
   }
 ];
