@@ -4,63 +4,130 @@ export const jawaTengahData = [
     districts: [
       { name: 'Kecamatan Brebes', villages: ['Desa Brebes 1', 'Desa Brebes 2'] },
       { name: 'Kecamatan Jatibarang', villages: ['Desa Jatibarang 1', 'Desa Jatibarang 2'] },
+      { name: 'Kecamatan Wanasari', villages: ['Desa Wanasari 1', 'Desa Wanasari 2'] },
+      { name: 'Kecamatan Bantarkawung', villages: ['Desa Bantarkawung 1', 'Desa Bantarkawung 2'] },
+      { name: 'Kecamatan Bulakamba', villages: ['Desa Bulakamba 1', 'Desa Bulakamba 2'] },
+      { name: 'Kecamatan Banjarharjo', villages: ['Desa Banjarharjo 1', 'Desa Banjarharjo 2'] },
+      { name: 'Kecamatan Larangan', villages: ['Desa Larangan 1', 'Desa Larangan 2'] },
+      { name: 'Kecamatan Ketanggungan', villages: ['Desa Ketanggungan 1', 'Desa Ketanggungan 2'] },
+      { name: 'Kecamatan Losari', villages: ['Desa Losari 1', 'Desa Losari 2'] },
+      { name: 'Kecamatan Salem', villages: ['Desa Salem 1', 'Desa Salem 2'] },
+      { name: 'Kecamatan Sirampog', villages: ['Desa Sirampog 1', 'Desa Sirampog 2'] },
+      { name: 'Kecamatan Paguyangan', villages: ['Desa Paguyangan 1', 'Desa Paguyangan 2'] },
+      { name: 'Kecamatan Bumiayu', villages: ['Desa Bumiayu 1', 'Desa Bumiayu 2'] },
+      { name: 'Kecamatan Tonjong', villages: ['Desa Tonjong 1', 'Desa Tonjong 2'] },
+      { name: 'Kecamatan Songgom', villages: ['Desa Songgom 1', 'Desa Songgom 2'] },
+      { name: 'Kecamatan Kersana', villages: ['Desa Kersana 1', 'Desa Kersana 2'] },
+      { name: 'Kecamatan Tanjung', villages: ['Desa Tanjung 1', 'Desa Tanjung 2'] }
     ]
   },
   {
     name: 'Kabupaten Tegal',
     districts: [
-        {
-            name: 'Kecamatan Slawi',
-            villages: ['Slawi Kulon', 'Slawi Wetan', 'Kagok', 'Kudaile', 'Dukuhwringin', 'Dukuhsalam', 'Trayeman', 'Procot', 'Kalijambe', 'Kagok'],
-        },
-        {
-            name: 'Kecamatan Adiwerna',
-            villages: ['Adiwerna', 'Gumalar', 'Harjosari Kidul', 'Harjosari Lor', 'Kaliwadas', 'Lemahduwur', 'Pedeslohor', 'Penarukan', 'Tembok Kidul', 'Ujungrusi'],
-        }
+      { name: 'Kecamatan Slawi', villages: ['Slawi Kulon', 'Slawi Wetan', 'Kagok', 'Kudaile', 'Dukuhwringin', 'Dukuhsalam', 'Trayeman', 'Procot', 'Kalijambe'] },
+      { name: 'Kecamatan Adiwerna', villages: ['Adiwerna', 'Gumalar', 'Harjosari Kidul', 'Harjosari Lor', 'Kaliwadas', 'Lemahduwur', 'Pedeslohor', 'Penarukan', 'Tembok Kidul', 'Ujungrusi'] },
+      { name: 'Kecamatan Dukuhturi', villages: ['Desa Dukuhturi 1', 'Desa Dukuhturi 2'] },
+      { name: 'Kecamatan Talang', villages: ['Desa Talang 1', 'Desa Talang 2'] },
+      { name: 'Kecamatan Tarub', villages: ['Desa Tarub 1', 'Desa Tarub 2'] },
+      { name: 'Kecamatan Kramat', villages: ['Desa Kramat 1', 'Desa Kramat 2'] },
+      { name: 'Kecamatan Suradadi', villages: ['Desa Suradadi 1', 'Desa Suradadi 2'] },
+      { name: 'Kecamatan Warureja', villages: ['Desa Warureja 1', 'Desa Warureja 2'] },
+      { name: 'Kecamatan Lebaksiu', villages: ['Desa Lebaksiu 1', 'Desa Lebaksiu 2'] },
+      { name: 'Kecamatan Jatinegara', villages: ['Desa Jatinegara 1', 'Desa Jatinegara 2'] },
+      { name: 'Kecamatan Kedungbanteng', villages: ['Desa Kedungbanteng 1', 'Desa Kedungbanteng 2'] },
+      { name: 'Kecamatan Pangkah', villages: ['Desa Pangkah 1', 'Desa Pangkah 2'] },
+      { name: 'Kecamatan Bojong', villages: ['Desa Bojong 1', 'Desa Bojong 2'] },
+      { name: 'Kecamatan Balapulang', villages: ['Desa Balapulang 1', 'Desa Balapulang 2'] },
+      { name: 'Kecamatan Margasari', villages: ['Desa Margasari 1', 'Desa Margasari 2'] },
+      { name: 'Kecamatan Bumijawa', villages: ['Desa Bumijawa 1', 'Desa Bumijawa 2'] },
+      { name: 'Kecamatan Pagerbarang', villages: ['Desa Pagerbarang 1', 'Desa Pagerbarang 2'] },
+      { name: 'Kecamatan Dukuhwaru', villages: ['Desa Dukuhwaru 1', 'Desa Dukuhwaru 2'] }
     ]
   },
   {
     name: 'Kabupaten Pemalang',
     districts: [
-      {
-        name: 'Kecamatan Pemalang',
-        villages: ['Bojongbata', 'Kebondalem', 'Mulyoharjo', 'Pelutan', 'Sugihwaras', 'Wanamulya', 'Paduraksa', 'Kramat', 'Mengori', 'Saradan'],
-      },
-      {
-        name: 'Kecamatan Comal',
-        villages: ['Purwosari', 'Purwoharjo', 'Tumbal', 'Gandu', 'Gedeg', 'Kauman', 'Pecangakan', 'Sikayu', 'Susukan', 'Wonokromo'],
-      },
-      {
-        name: 'Kecamatan Bantarbolang',
-        villages: ['Bantarbolang', 'Glandang', 'Karanganyar', 'Kebon Gede', 'Pabuaran', 'Paguyangan', 'Pedagung', 'Pegiringan', 'Sambeng', 'Sumurkidang'],
-      },
+      { name: 'Kecamatan Pemalang', villages: ['Bojongbata', 'Kebondalem', 'Mulyoharjo', 'Pelutan', 'Sugihwaras', 'Wanamulya', 'Paduraksa', 'Kramat', 'Mengori', 'Saradan'] },
+      { name: 'Kecamatan Comal', villages: ['Purwosari', 'Purwoharjo', 'Tumbal', 'Gandu', 'Gedeg', 'Kauman', 'Pecangakan', 'Sikayu', 'Susukan', 'Wonokromo'] },
+      { name: 'Kecamatan Bantarbolang', villages: ['Bantarbolang', 'Glandang', 'Karanganyar', 'Kebon Gede', 'Pabuaran', 'Paguyangan', 'Pedagung', 'Pegiringan', 'Sambeng', 'Sumurkidang'] },
+      { name: 'Kecamatan Taman', villages: ['Desa Taman 1', 'Desa Taman 2'] },
+      { name: 'Kecamatan Petarukan', villages: ['Desa Petarukan 1', 'Desa Petarukan 2'] },
+      { name: 'Kecamatan Ampelgading', villages: ['Desa Ampelgading 1', 'Desa Ampelgading 2'] },
+      { name: 'Kecamatan Ulujami', villages: ['Desa Ulujami 1', 'Desa Ulujami 2'] },
+      { name: 'Kecamatan Bodeh', villages: ['Desa Bodeh 1', 'Desa Bodeh 2'] },
+      { name: 'Kecamatan Watukumpul', villages: ['Desa Watukumpul 1', 'Desa Watukumpul 2'] },
+      { name: 'Kecamatan Belik', villages: ['Desa Belik 1', 'Desa Belik 2'] },
+      { name: 'Kecamatan Pulosari', villages: ['Desa Pulosari 1', 'Desa Pulosari 2'] },
+      { name: 'Kecamatan Moga', villages: ['Desa Moga 1', 'Desa Moga 2'] },
+      { name: 'Kecamatan Warungpring', villages: ['Desa Warungpring 1', 'Desa Warungpring 2'] }
     ],
   },
   {
     name: 'Kabupaten Pekalongan',
     districts: [
-      {
-        name: 'Kecamatan Kajen',
-        villages: ['Kajen', 'Nyamok', 'Rowolaku', 'Tanjungsari', 'Gejlig', 'Gondang', 'Kalijoyo', 'Kecapi', 'Kulu', 'Pekiringan Ageng'],
-      },
-      {
-        name: 'Kecamatan Wiradesa',
-        villages: ['Wiradesa', 'Bener', 'Bondansari', 'Kampil', 'Karangjati', 'Kauman', 'Kemplong', 'Kepatihan', 'Mayangan', 'Pekuncen'],
-      },
+      { name: 'Kecamatan Kajen', villages: ['Kajen', 'Nyamok', 'Rowolaku', 'Tanjungsari', 'Gejlig', 'Gondang', 'Kalijoyo', 'Kecapi', 'Kulu', 'Pekiringan Ageng'] },
+      { name: 'Kecamatan Wiradesa', villages: ['Wiradesa', 'Bener', 'Bondansari', 'Kampil', 'Karangjati', 'Kauman', 'Kemplong', 'Kepatihan', 'Mayangan', 'Pekuncen'] },
+      { name: 'Kecamatan Tirto', villages: ['Desa Tirto 1', 'Desa Tirto 2'] },
+      { name: 'Kecamatan Siwalan', villages: ['Desa Siwalan 1', 'Desa Siwalan 2'] },
+      { name: 'Kecamatan Sragi', villages: ['Desa Sragi 1', 'Desa Sragi 2'] },
+      { name: 'Kecamatan Kesesi', villages: ['Desa Kesesi 1', 'Desa Kesesi 2'] },
+      { name: 'Kecamatan Bojong', villages: ['Desa Bojong 1', 'Desa Bojong 2'] },
+      { name: 'Kecamatan Karanganyar', villages: ['Desa Karanganyar 1', 'Desa Karanganyar 2'] },
+      { name: 'Kecamatan Wonopringgo', villages: ['Desa Wonopringgo 1', 'Desa Wonopringgo 2'] },
+      { name: 'Kecamatan Kedungwuni', villages: ['Desa Kedungwuni 1', 'Desa Kedungwuni 2'] },
+      { name: 'Kecamatan Doro', villages: ['Desa Doro 1', 'Desa Doro 2'] },
+      { name: 'Kecamatan Talun', villages: ['Desa Talun 1', 'Desa Talun 2'] },
+      { name: 'Kecamatan Karangdadap', villages: ['Desa Karangdadap 1', 'Desa Karangdadap 2'] },
+      { name: 'Kecamatan Paninggaran', villages: ['Desa Paninggaran 1', 'Desa Paninggaran 2'] },
+      { name: 'Kecamatan Kandangserang', villages: ['Desa Kandangserang 1', 'Desa Kandangserang 2'] },
+      { name: 'Kecamatan Lebakbarang', villages: ['Desa Lebakbarang 1', 'Desa Lebakbarang 2'] },
+      { name: 'Kecamatan Petungkriyono', villages: ['Desa Petungkriyono 1', 'Desa Petungkriyono 2'] },
+      { name: 'Kecamatan Buaran', villages: ['Desa Buaran 1', 'Desa Buaran 2'] }
     ],
   },
   {
     name: 'Kabupaten Batang',
     districts: [
-        { name: 'Kecamatan Batang', villages: ['Desa Batang 1', 'Desa Batang 2'] },
-        { name: 'Kecamatan Gringsing', villages: ['Desa Gringsing 1', 'Desa Gringsing 2'] },
+      { name: 'Kecamatan Batang', villages: ['Desa Batang 1', 'Desa Batang 2'] },
+      { name: 'Kecamatan Gringsing', villages: ['Desa Gringsing 1', 'Desa Gringsing 2'] },
+      { name: 'Kecamatan Blado', villages: ['Desa Blado 1', 'Desa Blado 2'] },
+      { name: 'Kecamatan Banyuputih', villages: ['Desa Banyuputih 1', 'Desa Banyuputih 2'] },
+      { name: 'Kecamatan Bawang', villages: ['Desa Bawang 1', 'Desa Bawang 2'] },
+      { name: 'Kecamatan Limpung', villages: ['Desa Limpung 1', 'Desa Limpung 2'] },
+      { name: 'Kecamatan Pecalungan', villages: ['Desa Pecalungan 1', 'Desa Pecalungan 2'] },
+      { name: 'Kecamatan Reban', villages: ['Desa Reban 1', 'Desa Reban 2'] },
+      { name: 'Kecamatan Subah', villages: ['Desa Subah 1', 'Desa Subah 2'] },
+      { name: 'Kecamatan Tersono', villages: ['Desa Tersono 1', 'Desa Tersono 2'] },
+      { name: 'Kecamatan Tulis', villages: ['Desa Tulis 1', 'Desa Tulis 2'] },
+      { name: 'Kecamatan Bandar', villages: ['Desa Bandar 1', 'Desa Bandar 2'] },
+      { name: 'Kecamatan Warungasem', villages: ['Desa Warungasem 1', 'Desa Warungasem 2'] },
+      { name: 'Kecamatan Wonotunggal', villages: ['Desa Wonotunggal 1', 'Desa Wonotunggal 2'] },
+      { name: 'Kecamatan Kandeman', villages: ['Desa Kandeman 1', 'Desa Kandeman 2'] }
     ]
   },
   {
     name: 'Kabupaten Kendal',
     districts: [
-        { name: 'Kecamatan Kendal', villages: ['Desa Kendal 1', 'Desa Kendal 2'] },
-        { name: 'Kecamatan Weleri', villages: ['Desa Weleri 1', 'Desa Weleri 2'] },
+      { name: 'Kecamatan Kendal', villages: ['Desa Kendal 1', 'Desa Kendal 2'] },
+      { name: 'Kecamatan Weleri', villages: ['Desa Weleri 1', 'Desa Weleri 2'] },
+      { name: 'Kecamatan Boja', villages: ['Desa Boja 1', 'Desa Boja 2'] },
+      { name: 'Kecamatan Brangsong', villages: ['Desa Brangsong 1', 'Desa Brangsong 2'] },
+      { name: 'Kecamatan Cepiring', villages: ['Desa Cepiring 1', 'Desa Cepiring 2'] },
+      { name: 'Kecamatan Gemuh', villages: ['Desa Gemuh 1', 'Desa Gemuh 2'] },
+      { name: 'Kecamatan Kaliwungu', villages: ['Desa Kaliwungu 1', 'Desa Kaliwungu 2'] },
+      { name: 'Kecamatan Kangkung', villages: ['Desa Kangkung 1', 'Desa Kangkung 2'] },
+      { name: 'Kecamatan Limbangan', villages: ['Desa Limbangan 1', 'Desa Limbangan 2'] },
+      { name: 'Kecamatan Ngampel', villages: ['Desa Ngampel 1', 'Desa Ngampel 2'] },
+      { name: 'Kecamatan Pageruyung', villages: ['Desa Pageruyung 1', 'Desa Pageruyung 2'] },
+      { name: 'Kecamatan Patean', villages: ['Desa Patean 1', 'Desa Patean 2'] },
+      { name: 'Kecamatan Patebon', villages: ['Desa Patebon 1', 'Desa Patebon 2'] },
+      { name: 'Kecamatan Pegandon', villages: ['Desa Pegandon 1', 'Desa Pegandon 2'] },
+      { name: 'Kecamatan Plantungan', villages: ['Desa Plantungan 1', 'Desa Plantungan 2'] },
+      { name: 'Kecamatan Ringinarum', villages: ['Desa Ringinarum 1', 'Desa Ringinarum 2'] },
+      { name: 'Kecamatan Rowosari', villages: ['Desa Rowosari 1', 'Desa Rowosari 2'] },
+      { name: 'Kecamatan Singorojo', villages: ['Desa Singorojo 1', 'Desa Singorojo 2'] },
+      { name: 'Kecamatan Sukorejo', villages: ['Desa Sukorejo 1', 'Desa Sukorejo 2'] },
+      { name: 'Kecamatan Kaliwungu Selatan', villages: ['Desa Kaliwungu Selatan 1', 'Desa Kaliwungu Selatan 2'] }
     ]
   }
 ];
