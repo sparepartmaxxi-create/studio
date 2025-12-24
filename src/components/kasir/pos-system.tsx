@@ -246,68 +246,74 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     (tx) => tx.items.some((item) => item.productId === selectedProduct?.productId)
   );
 
-  const transactionTableColumns: ColumnDef<Product>[] = useMemo(() => [
-    {
-      accessorKey: 'name',
-      header: 'Nama Produk',
-      cell: ({ row }) => {
-        const product = row.original;
-        return (
-          <div className="flex items-center gap-4">
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              width={40}
-              height={40}
-              className="rounded-md object-cover"
-            />
-            <span className="font-medium">{product.name}</span>
-          </div>
+  const transactionTableColumns: ColumnDef<Product>[] = useMemo(() => {
+    const isUnitTx = productCategory === 'unit';
+    const baseColumns: ColumnDef<Product>[] = [
+      {
+        accessorKey: 'name',
+        header: isUnitTx ? 'Nama Unit' : 'Nama Produk',
+        cell: ({ row }) => {
+          const product = row.original;
+          return (
+            <div className="flex items-center gap-4">
+              <Image
+                src={product.imageUrl}
+                alt={product.name}
+                width={40}
+                height={40}
+                className="rounded-md object-cover"
+              />
+              <span className="font-medium">{product.name}</span>
+            </div>
+          );
+        },
+      },
+    ];
+
+    if (isUnitTx) {
+        baseColumns.push(
+            { accessorKey: 'nomorRangka', header: 'Nomor Rangka' },
+            { accessorKey: 'nomorMesin', header: 'Nomor Mesin' },
+            { 
+              accessorKey: 'stock',
+              header: 'Stok',
+              cell: ({ row }) => <Badge variant={row.original.stock < 5 ? 'destructive' : 'secondary'}>{row.original.stock}</Badge>
+            }
         );
-      },
-    },
-    {
-        accessorKey: 'barcode',
-        header: 'SKU',
-    },
-    {
-      accessorKey: 'stock',
-      header: 'Stok',
-      cell: ({ row }) => {
-        const product = row.original;
-        return <Badge variant={product.stock < 20 ? 'destructive' : 'secondary'}>{product.stock.toLocaleString('id-ID')}</Badge>;
-      }
-    },
-    {
-      accessorKey: 'priceSell',
-      header: 'Harga',
-      cell: ({ row }) => {
-        const amount = parseFloat(row.getValue('priceSell'));
-        return <div className="font-medium">{formatCurrency(amount)}</div>;
-      },
-    },
-    {
-        accessorKey: 'shelfLocation',
-        header: 'Rak',
-    },
-    {
+    } else { // Sparepart
+         baseColumns.push(
+            { accessorKey: 'barcode', header: 'SKU' },
+            { 
+              accessorKey: 'stock',
+              header: 'Stok',
+              cell: ({ row }) => <Badge variant={row.original.stock < 20 ? 'destructive' : 'secondary'}>{row.original.stock.toLocaleString('id-ID')}</Badge>
+            },
+            {
+              accessorKey: 'priceSell',
+              header: 'Harga',
+              cell: ({ row }) => <div className="font-medium">{formatCurrency(row.original.priceSell)}</div>,
+            },
+            { accessorKey: 'shelfLocation', header: 'Rak' }
+         );
+    }
+  
+    baseColumns.push({
       id: 'actions',
       header: 'Aksi',
       cell: ({ row }) => {
         const product = row.original;
         return (
-          <Button 
-            size="sm" 
-            onClick={() => addToCart(product)} 
-            disabled={product.stock === 0}
-          >
+          <Button size="sm" onClick={() => addToCart(product)} disabled={product.stock === 0}>
             <Plus className="mr-2 h-4 w-4" />
             Tambah
           </Button>
         );
       },
-    }
-  ], [addToCart, formatCurrency]);
+    });
+
+    return baseColumns;
+
+  }, [productCategory, addToCart, formatCurrency]);
   
 
   const creditDetails = useMemo(() => {
