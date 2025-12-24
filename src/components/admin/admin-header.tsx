@@ -12,6 +12,7 @@ import {
   UsersRound,
   ShoppingCart,
   ClipboardCheck,
+  Calculator,
 } from 'lucide-react';
 import {
   Breadcrumb,
@@ -43,6 +44,7 @@ const navItems = [
   { href: '/admin/customers', icon: UsersRound, label: 'Pelanggan' },
   { href: '/admin/reports', icon: BarChart3, label: 'Laporan' },
   { href: '/admin/tasks', icon: ClipboardCheck, label: 'Tugas' },
+  { href: '/admin/estimasi', icon: Calculator, label: 'Estimasi Biaya' },
 ];
 
 const bottomNavItems = [
