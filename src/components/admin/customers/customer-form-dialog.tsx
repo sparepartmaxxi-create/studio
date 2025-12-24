@@ -38,6 +38,10 @@ const customerFormSchema = z.object({
   email: z.string().email('Format email tidak valid.'),
   phone: z.string().min(10, 'Nomor telepon minimal 10 digit.'),
   address: z.string().min(10, 'Alamat minimal 10 karakter.'),
+  addressDetail: z.string().optional(),
+  kabupaten: z.string().optional(),
+  kecamatan: z.string().optional(),
+  desa: z.string().optional(),
 });
 
 type CustomerFormValues = z.infer<typeof customerFormSchema>;
@@ -46,7 +50,7 @@ interface CustomerFormDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   customer: Customer | null;
-  onSave: (data: CustomerFormValues) => void;
+  onSave: (data: Omit<Customer, 'customerId' | 'createdAt' | 'totalTransactions' | 'totalSpent'>) => void;
 }
 
 export function CustomerFormDialog({
@@ -66,13 +70,15 @@ export function CustomerFormDialog({
       email: '',
       phone: '',
       address: '',
+      addressDetail: '',
     },
   });
 
-  const { control, watch, setValue, reset } = form;
+  const { control, watch, setValue, reset, handleSubmit } = form;
   const kabupatenValue = watch('kabupaten');
   const kecamatanValue = watch('kecamatan');
   const desaValue = watch('desa');
+  const addressDetailValue = watch('addressDetail');
 
   useEffect(() => {
     if (isOpen && customer) {
@@ -81,6 +87,7 @@ export function CustomerFormDialog({
         email: customer.email,
         phone: customer.phone,
         address: customer.address,
+        addressDetail: '',
       });
       setInputType('manual');
     } else if (isOpen) {
@@ -89,6 +96,10 @@ export function CustomerFormDialog({
         email: '',
         phone: '',
         address: '',
+        addressDetail: '',
+        kabupaten: '',
+        kecamatan: '',
+        desa: '',
       });
       setInputType('manual');
     }
@@ -96,7 +107,6 @@ export function CustomerFormDialog({
 
   useEffect(() => {
     setSelectedKabupaten(kabupatenValue || null);
-    setSelectedKecamatan(null); 
     setValue('kecamatan', '');
     setValue('desa', '');
   }, [kabupatenValue, setValue]);
@@ -107,13 +117,14 @@ export function CustomerFormDialog({
   }, [kecamatanValue, setValue]);
 
    useEffect(() => {
-    if (inputType === 'dropdown' && desaValue && kecamatanValue && kabupatenValue) {
-      const fullAddress = `${desaValue}, ${kecamatanValue}, ${kabupatenValue}`;
+    if (inputType === 'dropdown') {
+      const parts = [addressDetailValue, desaValue, kecamatanValue, kabupatenValue].filter(Boolean);
+      const fullAddress = parts.join(', ');
       setValue('address', fullAddress, { shouldValidate: true });
     }
-  }, [desaValue, kecamatanValue, kabupatenValue, inputType, setValue]);
+  }, [desaValue, kecamatanValue, kabupatenValue, addressDetailValue, inputType, setValue]);
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: CustomerFormValues) => {
     const finalData = {
         name: data.name,
         email: data.email,
@@ -145,7 +156,7 @@ export function CustomerFormDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
             <FormField
               control={control}
               name="name"
@@ -197,7 +208,10 @@ export function CustomerFormDialog({
                <FormControl>
                   <RadioGroup
                     value={inputType}
-                    onValueChange={(value: 'manual' | 'dropdown') => setInputType(value)}
+                    onValueChange={(value: 'manual' | 'dropdown') => {
+                      setInputType(value);
+                      setValue('address', ''); // Reset address when switching
+                    }}
                     className="flex space-x-4"
                   >
                     <FormItem className="flex items-center space-x-2">
@@ -225,7 +239,7 @@ export function CustomerFormDialog({
                         <FormItem>
                         <FormControl>
                             <Textarea
-                            placeholder="cth. Jl. Jend. Sudirman No. 1, Pemalang"
+                            placeholder="cth. Jl. Jend. Sudirman No. 1, Desa Pelutan, Kec. Pemalang, Kab. Pemalang"
                             className="resize-none"
                             {...field}
                             />
@@ -235,55 +249,70 @@ export function CustomerFormDialog({
                     )}
                 />
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Controller
-                        name="kabupaten"
+                <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <FormField
+                            control={control}
+                            name="kabupaten"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Kabupaten</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih Kabupaten" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {jawaTengahData.map(kab => <SelectItem key={kab.name} value={kab.name}>{kab.name}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={control}
+                            name="kecamatan"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Kecamatan</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value} disabled={!selectedKabupaten}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih Kecamatan" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {kecamatanOptions.map(kec => <SelectItem key={kec.name} value={kec.name}>{kec.name}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={control}
+                            name="desa"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Desa/Kelurahan</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value} disabled={!selectedKecamatan}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih Desa" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {desaOptions.map(desa => <SelectItem key={desa} value={desa}>{desa}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                    <FormField
                         control={control}
+                        name="addressDetail"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Kabupaten</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger><SelectValue placeholder="Pilih Kabupaten" /></SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {jawaTengahData.map(kab => <SelectItem key={kab.name} value={kab.name}>{kab.name}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}
-                    />
-                     <Controller
-                        name="kecamatan"
-                        control={control}
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Kecamatan</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedKabupaten}>
-                                    <FormControl>
-                                        <SelectTrigger><SelectValue placeholder="Pilih Kecamatan" /></SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {kecamatanOptions.map(kec => <SelectItem key={kec.name} value={kec.name}>{kec.name}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}
-                    />
-                    <Controller
-                        name="desa"
-                        control={control}
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Desa/Kelurahan</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedKecamatan}>
-                                    <FormControl>
-                                        <SelectTrigger><SelectValue placeholder="Pilih Desa" /></SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {desaOptions.map(desa => <SelectItem key={desa} value={desa}>{desa}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
+                                <FormLabel>Detail Alamat</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="cth. Jl. Melati No. 42, RT 01 RW 05" {...field} />
+                                </FormControl>
+                                <FormMessage />
                             </FormItem>
                         )}
                     />
@@ -291,8 +320,8 @@ export function CustomerFormDialog({
                         control={control}
                         name="address"
                         render={({ field }) => (
-                            <FormItem className="md:col-span-3">
-                            <FormLabel>Hasil Alamat</FormLabel>
+                            <FormItem>
+                            <FormLabel>Hasil Alamat Lengkap</FormLabel>
                             <FormControl>
                                 <Input readOnly {...field} className="bg-muted"/>
                             </FormControl>
