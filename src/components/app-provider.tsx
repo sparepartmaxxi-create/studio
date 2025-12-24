@@ -16,7 +16,7 @@ import {
   customers as initialCustomers,
   tasks as initialTasks,
 } from '@/lib/data';
-import type { Product, Transaction, User, Customer, Task } from '@/lib/types';
+import type { Product, Transaction, User, Customer, Task, Installment } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
 import { ThemeProvider } from 'next-themes';
 
@@ -48,7 +48,9 @@ type Action =
   | { type: 'UPDATE_TASK'; payload: Task }
   | { type: 'DELETE_TASK'; payload: string }
   | { type: 'SET_LOGO'; payload: string }
-  | { type: 'ADD_INSTALLMENT'; payload: { transactionId: string; amount: number; notes?: string }};
+  | { type: 'ADD_INSTALLMENT'; payload: { transactionId: string; amount: number; notes?: string } }
+  | { type: 'EDIT_INSTALLMENT'; payload: { transactionId: string; installment: Installment } }
+  | { type: 'DELETE_INSTALLMENT'; payload: { transactionId: string; paymentId: string } };
 
 
 const adminUser = initialUsers.find(u => u.role === 'admin');
@@ -187,6 +189,36 @@ function appReducer(state: AppState, action: Action): AppState {
         })
       };
     }
+    case 'EDIT_INSTALLMENT': {
+      return {
+        ...state,
+        transactions: state.transactions.map(tx => {
+          if (tx.transactionId === action.payload.transactionId) {
+            return {
+              ...tx,
+              installments: tx.installments.map(inst => 
+                inst.paymentId === action.payload.installment.paymentId ? action.payload.installment : inst
+              ),
+            };
+          }
+          return tx;
+        })
+      };
+    }
+    case 'DELETE_INSTALLMENT': {
+      return {
+        ...state,
+        transactions: state.transactions.map(tx => {
+          if (tx.transactionId === action.payload.transactionId) {
+            return {
+              ...tx,
+              installments: tx.installments.filter(inst => inst.paymentId !== action.payload.paymentId),
+            };
+          }
+          return tx;
+        })
+      };
+    }
     default:
       return state;
   }
@@ -218,3 +250,5 @@ export function useApp() {
   }
   return context;
 }
+
+    

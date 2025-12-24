@@ -1,10 +1,10 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import PageHeader from '@/components/admin/page-header';
 import PosSystem from '@/components/kasir/pos-system';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Car, Wrench, ArrowLeft, Banknote, FileDown, PlusCircle } from 'lucide-react';
+import { Car, Wrench, ArrowLeft, Banknote, FileDown, PlusCircle, Trash2, Edit } from 'lucide-react';
 import type { Customer, Transaction, Installment } from '@/lib/types';
 import { useApp } from '@/components/app-provider';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -22,6 +22,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -44,21 +45,47 @@ const formatDate = (dateString: string) => {
 const CreditTransactionsTable = ({ transactions, customers }: { transactions: Transaction[], customers: Customer[] }) => {
   const { dispatch } = useApp();
   const { toast } = useToast();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+  const [selectedInstallment, setSelectedInstallment] = useState<Installment | null>(null);
+
   const [installmentAmount, setInstallmentAmount] = useState<number>(0);
   const [installmentNotes, setInstallmentNotes] = useState('');
+  const [installmentDate, setInstallmentDate] = useState('');
 
-  const handleOpenModal = (transaction: Transaction) => {
+  const handleOpenAddModal = (transaction: Transaction) => {
     setSelectedTransaction(transaction);
-    setIsModalOpen(true);
+    setIsAddModalOpen(true);
   };
 
-  const handleCloseModal = () => {
+  const handleOpenEditModal = (transaction: Transaction, installment: Installment) => {
+    setSelectedTransaction(transaction);
+    setSelectedInstallment(installment);
+    setInstallmentAmount(installment.amount);
+    setInstallmentNotes(installment.notes || '');
+    setInstallmentDate(new Date(installment.date).toISOString().slice(0, 10));
+    setIsEditModalOpen(true);
+  };
+  
+  const handleOpenDeleteAlert = (transaction: Transaction, installment: Installment) => {
+    setSelectedTransaction(transaction);
+    setSelectedInstallment(installment);
+    setIsDeleteAlertOpen(true);
+  };
+
+  const handleCloseModals = () => {
+    setIsAddModalOpen(false);
+    setIsEditModalOpen(false);
+    setIsDeleteAlertOpen(false);
     setSelectedTransaction(null);
-    setIsModalOpen(false);
+    setSelectedInstallment(null);
     setInstallmentAmount(0);
     setInstallmentNotes('');
+    setInstallmentDate('');
   };
   
   const handleAddInstallment = () => {
@@ -85,8 +112,59 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
       description: `Pembayaran sebesar ${formatCurrency(installmentAmount)} berhasil dicatat.`,
     });
     
-    handleCloseModal();
+    handleCloseModals();
   };
+
+  const handleEditInstallment = () => {
+    if (!selectedTransaction || !selectedInstallment || installmentAmount <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Input Tidak Valid',
+        description: 'Pastikan semua data terisi dengan benar.',
+      });
+      return;
+    }
+
+    dispatch({
+      type: 'EDIT_INSTALLMENT',
+      payload: {
+        transactionId: selectedTransaction.transactionId,
+        installment: {
+          ...selectedInstallment,
+          amount: installmentAmount,
+          notes: installmentNotes,
+          date: new Date(installmentDate).toISOString(),
+        }
+      },
+    });
+
+    toast({
+      title: 'Angsuran Diperbarui',
+      description: `Pembayaran berhasil diperbarui.`,
+    });
+    
+    handleCloseModals();
+  };
+
+  const handleDeleteInstallment = () => {
+     if (!selectedTransaction || !selectedInstallment) return;
+
+    dispatch({
+      type: 'DELETE_INSTALLMENT',
+      payload: {
+        transactionId: selectedTransaction.transactionId,
+        paymentId: selectedInstallment.paymentId,
+      },
+    });
+
+    toast({
+      variant: 'destructive',
+      title: 'Angsuran Dihapus',
+      description: `Pembayaran angsuran telah dihapus.`,
+    });
+    
+    handleCloseModals();
+  }
 
   const handleExportSingle = (tx: Transaction) => {
     const customer = customers.find(c => c.customerId === tx.customerId);
@@ -248,6 +326,7 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
                                                 <TableHead>Tanggal</TableHead>
                                                 <TableHead>Catatan</TableHead>
                                                 <TableHead className="text-right">Jumlah</TableHead>
+                                                <TableHead className="text-right">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
@@ -256,6 +335,14 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
                                                     <TableCell>{formatDate(inst.date).split('pukul')[0]}</TableCell>
                                                     <TableCell>{inst.notes}</TableCell>
                                                     <TableCell className="text-right">{formatCurrency(inst.amount)}</TableCell>
+                                                    <TableCell className="text-right">
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEditModal(tx, inst)}>
+                                                            <Edit className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleOpenDeleteAlert(tx, inst)}>
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -265,7 +352,7 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
                                 )}
                                 <div className='flex gap-2 w-full'>
                                 {!isPaidOff && (
-                                    <Button size="sm" className="mt-4 flex-1" onClick={() => handleOpenModal(tx)}>
+                                    <Button size="sm" className="mt-4 flex-1" onClick={() => handleOpenAddModal(tx)}>
                                         <PlusCircle className="mr-2 h-4 w-4" />
                                         Tambah Angsuran
                                     </Button>
@@ -273,7 +360,7 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
                                  <Button size="sm" variant="outline" className="mt-4 flex-1" onClick={() => handleExportSingle(tx)}>
                                     <FileDown className="mr-2 h-4 w-4" />
                                     Unduh Faktur
-                                </Button>
+                                 </Button>
                                 </div>
                             </div>
                           </div>
@@ -285,7 +372,7 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
             })}
         </Accordion>
       </ScrollArea>
-       <Dialog open={isModalOpen} onOpenChange={handleCloseModal}>
+       <Dialog open={isAddModalOpen} onOpenChange={handleCloseModals}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Tambah Pembayaran Angsuran</DialogTitle>
@@ -315,11 +402,75 @@ const CreditTransactionsTable = ({ transactions, customers }: { transactions: Tr
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={handleCloseModal}>Batal</Button>
+            <Button variant="outline" onClick={handleCloseModals}>Batal</Button>
             <Button onClick={handleAddInstallment}>Simpan Pembayaran</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={isEditModalOpen} onOpenChange={handleCloseModals}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Pembayaran Angsuran</DialogTitle>
+            <DialogDescription>
+              Perbarui detail pembayaran untuk angsuran <span className="font-bold">{selectedInstallment?.paymentId}</span>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+             <div className="space-y-2">
+              <Label htmlFor="edit-date">Tanggal Pembayaran</Label>
+              <Input
+                id="edit-date"
+                type="date"
+                value={installmentDate}
+                onChange={(e) => setInstallmentDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-amount">Jumlah Pembayaran</Label>
+              <Input
+                id="edit-amount"
+                type="number"
+                value={installmentAmount || ''}
+                onChange={(e) => setInstallmentAmount(Number(e.target.value))}
+                placeholder="cth. 500000"
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="edit-notes">Catatan (Opsional)</Label>
+              <Input
+                id="edit-notes"
+                value={installmentNotes}
+                onChange={(e) => setInstallmentNotes(e.target.value)}
+                placeholder="cth. Pembayaran angsuran ke-2"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCloseModals}>Batal</Button>
+            <Button onClick={handleEditInstallment}>Simpan Perubahan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+       <AlertDialog open={isDeleteAlertOpen} onOpenChange={handleCloseModals}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
+            <AlertDialogDescription>
+                Tindakan ini akan menghapus data pembayaran angsuran sebesar{' '}
+                <span className="font-bold">{formatCurrency(selectedInstallment?.amount || 0)}</span> secara permanen.
+                Tindakan ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCloseModals}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteInstallment} className="bg-destructive hover:bg-destructive/90">
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
@@ -407,3 +558,5 @@ export default function AdminTransactionsPage() {
     </>
   );
 }
+
+    
