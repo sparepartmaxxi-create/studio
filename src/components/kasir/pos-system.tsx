@@ -80,7 +80,10 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
 
   const filteredProducts = useMemo(() => {
     let products = state.products;
-    if (productCategory) {
+
+    if (productCategory === 'unit') {
+      products = products.filter(p => p.category === 'Unit' || p.category === 'Sparepart');
+    } else if (productCategory === 'sparepart') {
       const categoryString = productCategory.charAt(0).toUpperCase() + productCategory.slice(1);
       products = products.filter(p => p.category === categoryString);
     }
@@ -162,7 +165,9 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
   const handlePayment = () => {
     if (cart.length === 0) return;
 
-    if (productCategory === 'unit' && (!selectedCustomerId || selectedCustomerId === 'none')) {
+    const cartHasUnit = cart.some(item => item.product.category === 'Unit');
+
+    if (cartHasUnit && (!selectedCustomerId || selectedCustomerId === 'none')) {
       toast({
         variant: 'destructive',
         title: 'Pelanggan Diperlukan',
@@ -194,8 +199,8 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
       discountAmount: discountValue > 0 ? discountAmount : undefined,
       total,
       paymentMethod,
-      transactionStatus: productCategory === 'unit' ? transactionStatus : 'Cash',
-      dpAmount: productCategory === 'unit' && transactionStatus === 'Kredit' && dpAmount > 0 ? dpAmount : undefined,
+      transactionStatus: cartHasUnit ? transactionStatus : 'Cash',
+      dpAmount: cartHasUnit && transactionStatus === 'Kredit' && dpAmount > 0 ? dpAmount : undefined,
       createdAt: new Date().toISOString(),
       installments: [],
     };
@@ -308,6 +313,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
     }
   }, [total, dpAmount, transactionStatus]);
 
+  const cartHasUnit = cart.some(item => item.product.category === 'Unit');
 
   return (
     <>
@@ -326,7 +332,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {productCategory === 'sparepart' ? (
+            {productCategory === 'sparepart' || productCategory === 'unit' ? (
                 <div className="p-0">
                      <ProductDataTable
                         columns={transactionTableColumns}
@@ -485,7 +491,7 @@ export default function PosSystem({ productCategory }: PosSystemProps) {
                       </ToggleGroupItem>
                     </ToggleGroup>
                 </div>
-                {productCategory === 'unit' ? (
+                {cartHasUnit ? (
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label>Status Pembayaran</Label>
